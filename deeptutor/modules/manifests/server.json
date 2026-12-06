@@ -23,6 +23,17 @@
       "order": 542
     },
     {
+      "reference": "deeptutor.api.routers.google_auth:router",
+      "options": {
+        "prefix": "/api/auth/google",
+        "tags": [
+          "auth"
+        ]
+      },
+      "auth": "public",
+      "order": 544
+    },
+    {
       "reference": "deeptutor.api.routers.outputs:router",
       "options": {
         "prefix": "/files/outputs",

@@ -1,0 +1,192 @@
+"""School deployment settings: Google sign-in, roles, defaults and guardrails.
+
+The settings live in ``data/system/school.json`` next to the account store, so
+the OAuth client secret is never inside a workspace that the sandbox mounts.
+A missing file means "school mode off": Google sign-in is unavailable and the
+tutor behaves exactly as before.
+
+Example ``data/system/school.json``::
+
+    {
+      "enabled": true,
+      "school_name": "Example Public School",
+      "tutor_name": "School Tutor",
+      "default_language": "English",
+      "google": {
+        "client_id": "....apps.googleusercontent.com",
+        "client_secret": "...",
+        "redirect_uri": "http://127.0.0.1:8001/api/auth/google/callback",
+        "frontend_url": "http://127.0.0.1:3782/",
+        "student_domains": ["students.example.edu.in"],
+        "teacher_domains": ["example.edu.in"],
+        "allow_parent_accounts": true,
+        "role_overrides": {"principal@example.edu.in": "teacher"},
+        "parent_links": {"parent@gmail.com": ["child@students.example.edu.in"]},
+        "workspace_scopes": ["classroom", "calendar", "tasks"]
+      },
+      "student_profiles": {
+        "child@students.example.edu.in": {"grade_level": "7", "curriculum": "CBSE", "language": "Hindi"}
+      },
+      "guardrails": {"enabled": true, "extra_blocked_terms": []}
+    }
+
+``student_profiles`` is the per-student board, grade and language. It is
+applied every time the student signs in, so the school's record stays the
+source of truth; a student without a language gets ``default_language``.
+
+``GOOGLE_OAUTH_CLIENT_ID`` and ``GOOGLE_OAUTH_CLIENT_SECRET`` environment
+variables override the file, so packaged apps can inject them at launch.
+"""
+
+from __future__ import annotations
+
+from copy import deepcopy
+import json
+import logging
+import os
+from pathlib import Path
+from typing import Any
+
+from . import paths
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_REDIRECT_URI = "http://127.0.0.1:8001/api/auth/google/callback"
+DEFAULT_FRONTEND_URL = "http://127.0.0.1:3782/"
+DEFAULT_LANGUAGE = "English"
+
+#: Google Workspace apps a school can connect. Each name expands to the
+#: read-only scopes the tutor needs; nothing here can send mail or edit data.
+WORKSPACE_SCOPES: dict[str, tuple[str, ...]] = {
+    "classroom": (
+        "https://www.googleapis.com/auth/classroom.courses.readonly",
+        "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
+        "https://www.googleapis.com/auth/classroom.announcements.readonly",
+    ),
+    "calendar": ("https://www.googleapis.com/auth/calendar.readonly",),
+    "meet": ("https://www.googleapis.com/auth/meetings.space.readonly",),
+    "gmail": ("https://www.googleapis.com/auth/gmail.readonly",),
+    "sheets": ("https://www.googleapis.com/auth/spreadsheets.readonly",),
+    "tasks": ("https://www.googleapis.com/auth/tasks.readonly",),
+}
+BASE_SCOPES: tuple[str, ...] = ("openid", "email", "profile")
+
+DEFAULT_SETTINGS: dict[str, Any] = {
+    "enabled": False,
+    "school_name": "",
+    "tutor_name": "School Tutor",
+    "default_language": DEFAULT_LANGUAGE,
+    "google": {
+        "client_id": "",
+        "client_secret": "",
+        "redirect_uri": DEFAULT_REDIRECT_URI,
+        "frontend_url": DEFAULT_FRONTEND_URL,
+        "student_domains": [],
+        "teacher_domains": [],
+        "allow_parent_accounts": True,
+        "role_overrides": {},
+        "parent_links": {},
+        "workspace_scopes": ["classroom", "calendar", "tasks"],
+    },
+    "student_profiles": {},
+    "guardrails": {"enabled": True, "extra_blocked_terms": []},
+}
+
+
+def settings_path() -> Path:
+    # Resolved on each call so test fixtures that move SYSTEM_ROOT apply.
+    return paths.SYSTEM_ROOT / "school.json"
+
+
+def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    result = deepcopy(base)
+    for key, value in override.items():
+        # Recurse into fixed sections; free-form maps (empty by default, such
+        # as role_overrides) are taken whole.
+        if isinstance(result.get(key), dict) and result[key] and isinstance(value, dict):
+            result[key] = _merge(result[key], value)
+        elif key in result:
+            result[key] = value
+    return result
+
+
+def _lower_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return sorted({str(item).strip().lower() for item in value if str(item).strip()})
+
+
+def load_school_settings() -> dict[str, Any]:
+    """Return validated school settings, falling back to defaults."""
+    raw: dict[str, Any] = {}
+    path = settings_path()
+    if path.exists():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+            else:
+                logger.warning("Ignoring %s: expected a JSON object", path)
+        except (OSError, json.JSONDecodeError):
+            logger.exception("Could not read school settings from %s", path)
+    settings = _merge(DEFAULT_SETTINGS, raw)
+
+    google = settings["google"]
+    google["client_id"] = os.environ.get("GOOGLE_OAUTH_CLIENT_ID") or str(google["client_id"])
+    google["client_secret"] = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET") or str(
+        google["client_secret"]
+    )
+    google["student_domains"] = _lower_list(google.get("student_domains"))
+    google["teacher_domains"] = _lower_list(google.get("teacher_domains"))
+    google["allow_parent_accounts"] = bool(google.get("allow_parent_accounts"))
+    overrides = google.get("role_overrides")
+    google["role_overrides"] = (
+        {str(k).strip().lower(): str(v) for k, v in overrides.items()}
+        if isinstance(overrides, dict)
+        else {}
+    )
+    links = google.get("parent_links")
+    google["parent_links"] = (
+        {str(k).strip().lower(): _lower_list(v) for k, v in links.items()}
+        if isinstance(links, dict)
+        else {}
+    )
+    google["workspace_scopes"] = [
+        name for name in _lower_list(google.get("workspace_scopes")) if name in WORKSPACE_SCOPES
+    ]
+
+    raw_profiles = settings.get("student_profiles")
+    settings["student_profiles"] = (
+        {
+            str(email).strip().lower(): dict(profile)
+            for email, profile in raw_profiles.items()
+            if isinstance(profile, dict)
+        }
+        if isinstance(raw_profiles, dict)
+        else {}
+    )
+
+    guardrails = settings["guardrails"]
+    guardrails["enabled"] = bool(guardrails.get("enabled", True))
+    guardrails["extra_blocked_terms"] = _lower_list(guardrails.get("extra_blocked_terms"))
+
+    settings["enabled"] = bool(settings.get("enabled"))
+    settings["default_language"] = (
+        str(settings.get("default_language") or "").strip() or DEFAULT_LANGUAGE
+    )
+    settings["tutor_name"] = str(settings.get("tutor_name") or "").strip() or "School Tutor"
+    settings["school_name"] = str(settings.get("school_name") or "").strip()
+    return settings
+
+
+def google_sign_in_configured(settings: dict[str, Any] | None = None) -> bool:
+    settings = settings or load_school_settings()
+    google = settings["google"]
+    return bool(settings["enabled"] and google["client_id"] and google["client_secret"])
+
+
+def requested_scopes(settings: dict[str, Any]) -> list[str]:
+    scopes = list(BASE_SCOPES)
+    for name in settings["google"]["workspace_scopes"]:
+        scopes.extend(WORKSPACE_SCOPES[name])
+    return scopes

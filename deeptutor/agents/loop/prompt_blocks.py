@@ -50,6 +50,7 @@ RUNTIME_BLOCK_NAMES = frozenset(
         "memory",
         "learning_journal",
         "learner_profile",
+        "school_guardrail_notice",
         "sources",
         "notebooks",
         "workspace",
@@ -175,6 +176,11 @@ class LoopPromptAssembler:
                     "tool_call_policy", tool_call_policy.format(limit=MAX_PARALLEL_TOOL_CALLS)
                 )
             )
+        # School identity and student guardrails frame every turn when the
+        # deployment runs in school mode (see multi_user.school_guardrails).
+        school_policy = str((context.metadata or {}).get("school_policy_prompt") or "")
+        if school_policy:
+            blocks.append(PromptBlock("school_policy", school_policy))
         # Capability playbooks sit high so they frame the whole turn when active;
         # empty blocks are omitted by ``system_prompt``'s join.
         blocks.extend(capability_blocks or [])
@@ -192,6 +198,9 @@ class LoopPromptAssembler:
         learner_profile = str((context.metadata or {}).get("learner_profile_prompt") or "")
         if learner_profile:
             blocks.append(PromptBlock("learner_profile", learner_profile))
+        school_notice = str((context.metadata or {}).get("school_guardrail_notice") or "")
+        if school_notice:
+            blocks.append(PromptBlock("school_guardrail_notice", school_notice))
         if context.persona_context:
             # A chat persona is a per-turn composer choice, so it rides as a
             # snapshot. A partner's Soul is its identity for the whole session

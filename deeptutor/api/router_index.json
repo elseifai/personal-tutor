@@ -1,5 +1,5 @@
 {
-  "fingerprint": "bbc98fdb1a732a745f75806db20d999e915742e1577aab3a91db5301b97de6ff",
+  "fingerprint": "e9b47f648d478a75e09850ff29b24256f84f9a4079abd024fecdf7f4639aa7a8",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -263,6 +263,32 @@
       {
         "path": "/{output_path:path}",
         "name": "read_output",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.google_auth:router": [
+      {
+        "path": "/config",
+        "name": "google_sign_in_config",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/start",
+        "name": "start_google_sign_in",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/callback",
+        "name": "google_sign_in_callback",
         "kind": "http",
         "methods": [
           "GET"

@@ -4,7 +4,14 @@ import { Suspense, useCallback, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { login, fetchAuthStatus, checkIsFirstUser } from "@/lib/auth";
+import {
+  login,
+  fetchAuthStatus,
+  checkIsFirstUser,
+  fetchGoogleSignInConfig,
+  googleSignInError,
+  googleSignInUrl,
+} from "@/lib/auth";
 import {
   inheritLoginHash,
   normalizeInternalReturnPath,
@@ -28,8 +35,19 @@ function LoginPageContent() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    googleSignInError(searchParams.get("error")),
+  );
   const [loading, setLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [schoolName, setSchoolName] = useState("");
+
+  useEffect(() => {
+    fetchGoogleSignInConfig().then((config) => {
+      setGoogleEnabled(config.enabled);
+      setSchoolName(config.schoolName);
+    });
+  }, []);
 
   useEffect(() => {
     // If already authenticated, skip login
@@ -69,7 +87,7 @@ function LoginPageContent() {
       {/* Logo / Title */}
       <div className="text-center mb-8">
         <h1 className="font-serif text-2xl font-semibold text-[var(--foreground)] tracking-tight">
-          DeepTutor
+          {schoolName || "DeepTutor"}
         </h1>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           {t("Sign in to your account")}
@@ -85,6 +103,26 @@ function LoginPageContent() {
 
       {/* Card */}
       <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm px-8 py-8">
+        {googleEnabled && (
+          <>
+            <a
+              href={googleSignInUrl(resolvedNext())}
+              className="flex w-full items-center justify-center gap-2 py-2.5 px-4 rounded-lg
+                         border border-[var(--border)] bg-[var(--background)]
+                         font-medium text-sm text-[var(--foreground)]
+                         hover:bg-[var(--muted)] transition-colors"
+            >
+              <svg aria-hidden="true" viewBox="0 0 18 18" className="h-4 w-4">
+                <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
+                <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z" />
+                <path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z" />
+                <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" />
+              </svg>
+              {t("Sign in with Google")}
+            </a>
+            <div className="my-5 h-px bg-[var(--border)]" />
+          </>
+        )}
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Email or username */}
           <div>
