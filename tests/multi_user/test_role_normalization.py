@@ -22,15 +22,15 @@ from deeptutor.multi_user.models import VALID_ROLES, normalize_role
 
 
 def test_valid_roles_contains_exactly_the_documented_roles():
-    assert VALID_ROLES == frozenset({"admin", "teacher", "student", "user"})
+    assert VALID_ROLES == frozenset({"admin", "teacher", "student", "parent", "user"})
 
 
-@pytest.mark.parametrize("legal", ["admin", "teacher", "student", "user"])
+@pytest.mark.parametrize("legal", ["admin", "teacher", "student", "parent", "user"])
 def test_normalize_role_passes_legal_roles_through(legal):
     assert normalize_role(legal) == legal
 
 
-@pytest.mark.parametrize("bogus", ["", "superadmin", "Admin", "instructor", "parent", "root"])
+@pytest.mark.parametrize("bogus", ["", "superadmin", "Admin", "instructor", "Parent", "root"])
 def test_normalize_role_degrades_unknown_values_to_user(bogus):
     assert normalize_role(bogus) == "user"
 
@@ -137,8 +137,6 @@ def test_set_role_request_rejects_unknown_roles():
         SetRoleRequest(role="superadmin")
 
 
-def test_set_role_request_still_rejects_parent():
-    # Negative control: "parent" is not admitted yet — the whitelist, not
-    # string truthiness, decides.
-    with pytest.raises(ValidationError):
-        SetRoleRequest(role="parent")
+def test_set_role_request_accepts_parent():
+    # School deployments give guardians their own role; it never elevates.
+    assert SetRoleRequest(role="parent").role == "parent"

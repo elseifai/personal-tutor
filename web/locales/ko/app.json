@@ -779,5 +779,7 @@
   "One API key, every model.": "하나의 API 키로 모든 주요 모델을.",
   "Sponsor": "스폰서",
   "Get ModelGo Key": "ModelGo 키 받기",
-  "Configure in Settings": "설정에서 구성"
+  "Configure in Settings": "설정에서 구성",
+  "Parent": "학부모",
+  "Sign in with Google": "Google로 로그인"
 }

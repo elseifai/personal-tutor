@@ -6937,5 +6937,7 @@
   "Get an API key:": "Отримати API-ключ:",
   "ModelGo website": "Вебсайт ModelGo",
   "Get the provider URL:": "Отримати URL провайдера:",
-  "Configuration documentation": "Документація з налаштування"
+  "Configuration documentation": "Документація з налаштування",
+  "Parent": "Батьки",
+  "Sign in with Google": "Увійти через Google"
 }

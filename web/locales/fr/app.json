@@ -6919,5 +6919,7 @@
   "Get an API key:": "Obtenir une clé API :",
   "ModelGo website": "Site officiel de ModelGo",
   "Get the provider URL:": "Obtenir l'URL du fournisseur :",
-  "Configuration documentation": "Documentation de configuration"
+  "Configuration documentation": "Documentation de configuration",
+  "Parent": "Parent",
+  "Sign in with Google": "Se connecter avec Google"
 }

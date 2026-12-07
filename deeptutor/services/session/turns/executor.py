@@ -624,13 +624,27 @@ class TurnExecutor:
 
             current_user = get_current_user()
             learner_profile_prompt = ""
+            school_policy_prompt = ""
+            school_guardrail_notice = ""
             if not current_user.is_admin:
                 from deeptutor.multi_user.identity import get_user_by_id
                 from deeptutor.multi_user.learner_profile import prompt_block
+                from deeptutor.multi_user.school_guardrails import (
+                    guardrail_context,
+                    is_student_account,
+                )
 
                 account = get_user_by_id(current_user.id)
-                if account and str(account[1].get("preset") or "standard") == "learner":
+                if account and is_student_account(account[1]):
                     learner_profile_prompt = prompt_block(account[1].get("learner_profile"))
+                try:
+                    school_policy_prompt, school_guardrail_notice = guardrail_context(
+                        current_user.id,
+                        account[1] if account else None,
+                        raw_user_content,
+                    )
+                except Exception:
+                    logger.exception("School guardrails could not be applied")
             requested_persona = str(payload.get("persona") or "").strip()
             persona_context = (
                 load_visible_for_context(
@@ -1063,6 +1077,8 @@ class TurnExecutor:
                     "book_references": book_references,
                     "reading_references": reading_references,
                     "learner_profile_prompt": learner_profile_prompt,
+                    "school_policy_prompt": school_policy_prompt,
+                    "school_guardrail_notice": school_guardrail_notice,
                     "mastery_path_id": _mastery_path_id(payload.get("mastery_path_id")),
                     "mastery_mode": workspace_mode == WORKSPACE_MODE_MASTERY,
                     # What this conversation is doing. It picks the tutor's

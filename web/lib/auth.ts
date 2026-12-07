@@ -228,3 +228,48 @@ export async function logout(): Promise<void> {
     broadcastAuthBoundary();
   }
 }
+
+export interface GoogleSignInConfig {
+  enabled: boolean;
+  schoolName: string;
+}
+
+/** Whether the school deployment offers "Sign in with Google". */
+export async function fetchGoogleSignInConfig(): Promise<GoogleSignInConfig> {
+  try {
+    const res = await apiFetch(apiUrl("/api/auth/google/config"));
+    if (!res.ok) return { enabled: false, schoolName: "" };
+    const data = await res.json();
+    return {
+      enabled: Boolean(data?.enabled),
+      schoolName: typeof data?.school_name === "string" ? data.school_name : "",
+    };
+  } catch {
+    return { enabled: false, schoolName: "" };
+  }
+}
+
+// Messages the backend's Google callback may put in /login?error=. Anything
+// else in that parameter is ignored so a crafted link cannot show its own text.
+const GOOGLE_SIGN_IN_ERRORS = new Set([
+  "Could not read your Google account details.",
+  "Google sign-in could not be completed. Please try again.",
+  "Google sign-in expired. Please try again.",
+  "Google sign-in is not set up.",
+  "Google sign-in returned no access token.",
+  "Google sign-in was cancelled.",
+  "This account has been disabled.",
+  "This Google account is not part of the school. Ask the school to add it.",
+  "The school administrator must finish setup before anyone can sign in.",
+  "Your Google account has no email address.",
+  "Your Google email address is not verified.",
+]);
+
+export function googleSignInError(value: string | null): string {
+  return value && GOOGLE_SIGN_IN_ERRORS.has(value) ? value : "";
+}
+
+/** Full-page navigation to the backend, which redirects to Google. */
+export function googleSignInUrl(next: string): string {
+  return apiUrl(`/api/auth/google/start?next=${encodeURIComponent(next)}`);
+}

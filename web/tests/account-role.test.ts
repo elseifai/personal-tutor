@@ -9,6 +9,7 @@ test("all account roles retain distinct display labels", () => {
   assert.equal(accountRoleLabelKey("admin"), "Admin");
   assert.equal(accountRoleLabelKey("teacher"), "Teacher");
   assert.equal(accountRoleLabelKey("student"), "Student");
+  assert.equal(accountRoleLabelKey("parent"), "Parent");
   assert.equal(accountRoleLabelKey("user"), "User");
 
   for (const language of ["en", "zh", "zh-tw", "de", "fr", "uk", "pl", "pt", "vi", "ja", "tr", "it", "hu"]) {
