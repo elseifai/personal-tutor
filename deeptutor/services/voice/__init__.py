@@ -47,6 +47,15 @@ def _prepare_speech(
     config = resolve_tts_runtime_config(catalog=catalog)
     if voice:
         config.voice = voice
+    else:
+        # School mode: speak in the student's language (see school_voice).
+        from deeptutor.multi_user.school_voice import preferred_voice
+
+        school_voice, school_language = preferred_voice(config.adapter)
+        if school_voice:
+            config.voice = school_voice
+        if school_language and not config.language:
+            config.language = school_language
     if response_format:
         config.response_format = response_format
     speak_math = _math_speak_from_settings() if math_speak is None else math_speak

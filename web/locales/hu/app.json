@@ -6903,5 +6903,22 @@
   "Get ModelGo Key": "ModelGo kulcs beszerzése",
   "Configure in Settings": "Beállítás a Beállításokban",
   "Parent": "Szülő",
-  "Sign in with Google": "Bejelentkezés Google-fiókkal"
+  "Sign in with Google": "Bejelentkezés Google-fiókkal",
+  "School progress": "Iskolai előrehaladás",
+  "Learning time": "Tanulási idő",
+  "min": "perc",
+  "Active days": "Aktív napok",
+  "Day streak": "Napos sorozat",
+  "Homework done": "Elkészült házi feladat",
+  "Average mastery": "Átlagos elsajátítás",
+  "Quiz accuracy": "Kvízpontosság",
+  "Focus score": "Fókuszpontszám",
+  "Upcoming tests": "Közelgő dolgozatok",
+  "Readiness": "Felkészültség",
+  "Not practised yet": "Még nem gyakorolt",
+  "Subjects": "Tantárgyak",
+  "School data not connected yet.": "Az iskolai adatok még nincsenek összekapcsolva.",
+  "Last 7 days": "Elmúlt 7 nap",
+  "Last 30 days": "Elmúlt 30 nap",
+  "No linked students yet.": "Még nincs összekapcsolt diák."
 }

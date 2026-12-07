@@ -6903,5 +6903,22 @@
   "Get ModelGo Key": "ModelGo キーを取得",
   "Configure in Settings": "設定へ進む",
   "Parent": "保護者",
-  "Sign in with Google": "Googleでログイン"
+  "Sign in with Google": "Googleでログイン",
+  "School progress": "学校での進捗",
+  "Learning time": "学習時間",
+  "min": "分",
+  "Active days": "学習した日数",
+  "Day streak": "連続日数",
+  "Homework done": "宿題の完了",
+  "Average mastery": "平均習熟度",
+  "Quiz accuracy": "クイズ正答率",
+  "Focus score": "集中スコア",
+  "Upcoming tests": "今後のテスト",
+  "Readiness": "準備度",
+  "Not practised yet": "まだ練習していません",
+  "Subjects": "教科",
+  "School data not connected yet.": "学校のデータはまだ接続されていません。",
+  "Last 7 days": "過去7日間",
+  "Last 30 days": "過去30日間",
+  "No linked students yet.": "連携している生徒はまだいません。"
 }

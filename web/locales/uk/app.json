@@ -6939,5 +6939,22 @@
   "Get the provider URL:": "Отримати URL провайдера:",
   "Configuration documentation": "Документація з налаштування",
   "Parent": "Батьки",
-  "Sign in with Google": "Увійти через Google"
+  "Sign in with Google": "Увійти через Google",
+  "School progress": "Шкільний прогрес",
+  "Learning time": "Час навчання",
+  "min": "хв",
+  "Active days": "Активні дні",
+  "Day streak": "Днів поспіль",
+  "Homework done": "Виконані домашні завдання",
+  "Average mastery": "Середнє засвоєння",
+  "Quiz accuracy": "Точність у тестах",
+  "Focus score": "Оцінка зосередженості",
+  "Upcoming tests": "Найближчі контрольні",
+  "Readiness": "Готовність",
+  "Not practised yet": "Ще не практикувалося",
+  "Subjects": "Предмети",
+  "School data not connected yet.": "Шкільні дані ще не під'єднано.",
+  "Last 7 days": "Останні 7 днів",
+  "Last 30 days": "Останні 30 днів",
+  "No linked students yet.": "Ще немає пов'язаних учнів."
 }

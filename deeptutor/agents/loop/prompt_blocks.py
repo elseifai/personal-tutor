@@ -51,6 +51,7 @@ RUNTIME_BLOCK_NAMES = frozenset(
         "learning_journal",
         "learner_profile",
         "school_guardrail_notice",
+        "school_day",
         "sources",
         "notebooks",
         "workspace",
@@ -201,6 +202,9 @@ class LoopPromptAssembler:
         school_notice = str((context.metadata or {}).get("school_guardrail_notice") or "")
         if school_notice:
             blocks.append(PromptBlock("school_guardrail_notice", school_notice))
+        school_day = str((context.metadata or {}).get("school_day_prompt") or "")
+        if school_day:
+            blocks.append(PromptBlock("school_day", school_day))
         if context.persona_context:
             # A chat persona is a per-turn composer choice, so it rides as a
             # snapshot. A partner's Soul is its identity for the whole session

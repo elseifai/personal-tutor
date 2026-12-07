@@ -199,7 +199,9 @@ async def narrate(
     """Record every line; ``cache`` keeps clips across retries of the same lesson."""
     cache = {} if cache is None else cache
     voiced = importlib.util.find_spec("edge_tts") is not None
-    voice = _configured_voice(language) or VOICES[_lang(language)]
+    from deeptutor.multi_user.school_voice import edge_voice_for_code
+
+    voice = _configured_voice(language) or edge_voice_for_code(language) or VOICES[_lang(language)]
     provider = _settings_provider()
     gate = asyncio.Semaphore(_PARALLEL)
 

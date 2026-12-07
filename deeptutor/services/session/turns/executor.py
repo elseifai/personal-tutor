@@ -626,6 +626,7 @@ class TurnExecutor:
             learner_profile_prompt = ""
             school_policy_prompt = ""
             school_guardrail_notice = ""
+            school_day_prompt = ""
             if not current_user.is_admin:
                 from deeptutor.multi_user.identity import get_user_by_id
                 from deeptutor.multi_user.learner_profile import prompt_block
@@ -645,6 +646,16 @@ class TurnExecutor:
                     )
                 except Exception:
                     logger.exception("School guardrails could not be applied")
+                if account and school_policy_prompt:
+                    from deeptutor.multi_user.school_day import school_day_context
+
+                    try:
+                        school_day_prompt = await asyncio.wait_for(
+                            school_day_context(current_user.id, account[0], account[1]),
+                            timeout=15,
+                        )
+                    except Exception:
+                        logger.exception("The school day could not be loaded")
             requested_persona = str(payload.get("persona") or "").strip()
             persona_context = (
                 load_visible_for_context(
@@ -1079,6 +1090,7 @@ class TurnExecutor:
                     "learner_profile_prompt": learner_profile_prompt,
                     "school_policy_prompt": school_policy_prompt,
                     "school_guardrail_notice": school_guardrail_notice,
+                    "school_day_prompt": school_day_prompt,
                     "mastery_path_id": _mastery_path_id(payload.get("mastery_path_id")),
                     "mastery_mode": workspace_mode == WORKSPACE_MODE_MASTERY,
                     # What this conversation is doing. It picks the tutor's
