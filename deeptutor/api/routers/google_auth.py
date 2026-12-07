@@ -54,6 +54,26 @@ def _frontend_redirect(settings: dict, path: str, **params: str) -> RedirectResp
     return RedirectResponse(target, status_code=302)
 
 
+async def _fetch_dmit_once(user_id: str, email: str, settings: dict) -> None:
+    """Pull the student's DMIT report the first time they sign in."""
+    from deeptutor.multi_user.dmit_profile import (
+        fetch_dmit_report,
+        has_dmit_profile,
+        save_dmit_profile,
+    )
+
+    if not user_id or has_dmit_profile(user_id):
+        return
+    try:
+        report = await fetch_dmit_report(email, settings)
+        if report:
+            save_dmit_profile(user_id, report, source="sign_up")
+    except Exception:
+        # Sign-in must not fail because the assessment service is down; the
+        # next sign-in tries again, and an admin can upload the report.
+        logger.exception("Could not fetch the DMIT report at sign-in")
+
+
 @router.get("/config")
 async def google_sign_in_config() -> dict:
     """Tell the login page whether to show the Google button."""
@@ -137,8 +157,13 @@ async def google_sign_in_callback(
         logger.exception("Could not store Google Workspace tokens")
 
     role = str(record.get("role") or "user")
+    if role == "student":
+        await _fetch_dmit_once(user_id, username, settings)
     token = create_token(username, role, user_id)
-    response = _frontend_redirect(settings, _safe_next(sealed.get("next")))
+    landing = _safe_next(sealed.get("next"))
+    if role == "parent" and landing == "/":
+        landing = "/progress"  # parents land on their children's dashboard
+    response = _frontend_redirect(settings, landing)
     response.set_cookie(value=token, max_age=_COOKIE_MAX_AGE, **_cookie_attrs())
     _clear_state_cookie(response)
     response.headers["Cache-Control"] = "no-store"

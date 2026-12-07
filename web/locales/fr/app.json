@@ -6921,5 +6921,22 @@
   "Get the provider URL:": "Obtenir l'URL du fournisseur :",
   "Configuration documentation": "Documentation de configuration",
   "Parent": "Parent",
-  "Sign in with Google": "Se connecter avec Google"
+  "Sign in with Google": "Se connecter avec Google",
+  "School progress": "Progrès scolaires",
+  "Learning time": "Temps d'apprentissage",
+  "min": "min",
+  "Active days": "Jours actifs",
+  "Day streak": "Jours d'affilée",
+  "Homework done": "Devoirs faits",
+  "Average mastery": "Maîtrise moyenne",
+  "Quiz accuracy": "Précision aux quiz",
+  "Focus score": "Score de concentration",
+  "Upcoming tests": "Évaluations à venir",
+  "Readiness": "Préparation",
+  "Not practised yet": "Pas encore travaillé",
+  "Subjects": "Matières",
+  "School data not connected yet.": "Données scolaires pas encore connectées.",
+  "Last 7 days": "7 derniers jours",
+  "Last 30 days": "30 derniers jours",
+  "No linked students yet.": "Aucun élève associé pour l'instant."
 }

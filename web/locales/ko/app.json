@@ -781,5 +781,22 @@
   "Get ModelGo Key": "ModelGo 키 받기",
   "Configure in Settings": "설정에서 구성",
   "Parent": "학부모",
-  "Sign in with Google": "Google로 로그인"
+  "Sign in with Google": "Google로 로그인",
+  "School progress": "학교 학습 현황",
+  "Learning time": "학습 시간",
+  "min": "분",
+  "Active days": "활동한 날",
+  "Day streak": "연속 학습일",
+  "Homework done": "완료한 숙제",
+  "Average mastery": "평균 숙달도",
+  "Quiz accuracy": "퀴즈 정답률",
+  "Focus score": "집중도 점수",
+  "Upcoming tests": "다가오는 시험",
+  "Readiness": "준비도",
+  "Not practised yet": "아직 연습하지 않음",
+  "Subjects": "과목",
+  "School data not connected yet.": "학교 데이터가 아직 연결되지 않았습니다.",
+  "Last 7 days": "최근 7일",
+  "Last 30 days": "최근 30일",
+  "No linked students yet.": "연결된 학생이 아직 없습니다."
 }

@@ -89,6 +89,18 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "workspace_scopes": ["classroom", "calendar", "tasks"],
     },
     "student_profiles": {},
+    "dmit": {"endpoint": "", "api_key": ""},
+    "school_mcp": {
+        "url": "",
+        "headers": {},
+        "student_id_field": "email",
+        "tools": {
+            "timetable": "get_timetable",
+            "homework": "get_homework",
+            "tests": "get_upcoming_tests",
+            "week_plan": "get_week_plan",
+        },
+    },
     "guardrails": {"enabled": True, "extra_blocked_terms": []},
 }
 
@@ -163,6 +175,26 @@ def load_school_settings() -> dict[str, Any]:
             if isinstance(profile, dict)
         }
         if isinstance(raw_profiles, dict)
+        else {}
+    )
+
+    dmit = settings["dmit"]
+    dmit["endpoint"] = str(dmit.get("endpoint") or "").strip()
+    dmit["api_key"] = os.environ.get("DMIT_API_KEY") or str(dmit.get("api_key") or "")
+
+    school_mcp = settings["school_mcp"]
+    school_mcp["url"] = os.environ.get("SCHOOL_MCP_URL") or str(school_mcp.get("url") or "").strip()
+    headers = school_mcp.get("headers")
+    school_mcp["headers"] = (
+        {str(k): str(v) for k, v in headers.items()} if isinstance(headers, dict) else {}
+    )
+    if os.environ.get("SCHOOL_MCP_TOKEN"):
+        school_mcp["headers"]["Authorization"] = f"Bearer {os.environ['SCHOOL_MCP_TOKEN']}"
+    school_mcp["student_id_field"] = str(school_mcp.get("student_id_field") or "email")
+    tools = school_mcp.get("tools")
+    school_mcp["tools"] = (
+        {str(k): str(v) for k, v in tools.items() if str(v).strip()}
+        if isinstance(tools, dict)
         else {}
     )
 

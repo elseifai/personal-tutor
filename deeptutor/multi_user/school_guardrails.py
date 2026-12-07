@@ -292,13 +292,21 @@ def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str)
     if not settings["enabled"]:
         return "", ""
     policy = identity_policy(settings)
-    if not is_student_account(record) or not settings["guardrails"]["enabled"]:
+    if not is_student_account(record):
         return policy, ""
-    profile = (record or {}).get("learner_profile")
-    policy = f"{policy}\n\n{student_policy(settings, profile)}"
-    category = classify_message(message, settings["guardrails"]["extra_blocked_terms"])
-    try:
-        record_focus_event(user_id, category)
-    except OSError:
-        logger.exception("Could not record a focus event")
-    return policy, turn_notice(category)
+    from .dmit_profile import load_dmit_profile, prompt_block
+
+    dmit = prompt_block(load_dmit_profile(user_id))
+    notice = ""
+    if settings["guardrails"]["enabled"]:
+        profile = (record or {}).get("learner_profile")
+        policy = f"{policy}\n\n{student_policy(settings, profile)}"
+        category = classify_message(message, settings["guardrails"]["extra_blocked_terms"])
+        try:
+            record_focus_event(user_id, category)
+        except OSError:
+            logger.exception("Could not record a focus event")
+        notice = turn_notice(category)
+    if dmit:
+        policy = f"{policy}\n\n{dmit}"
+    return policy, notice

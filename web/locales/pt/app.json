@@ -6921,5 +6921,22 @@
   "Get ModelGo Key": "Obter chave ModelGo",
   "Configure in Settings": "Configurar nas definições",
   "Parent": "Responsável",
-  "Sign in with Google": "Entrar com o Google"
+  "Sign in with Google": "Entrar com o Google",
+  "School progress": "Progresso escolar",
+  "Learning time": "Tempo de estudo",
+  "min": "min",
+  "Active days": "Dias ativos",
+  "Day streak": "Dias seguidos",
+  "Homework done": "Trabalhos de casa feitos",
+  "Average mastery": "Domínio médio",
+  "Quiz accuracy": "Precisão nos testes",
+  "Focus score": "Pontuação de foco",
+  "Upcoming tests": "Próximas provas",
+  "Readiness": "Preparação",
+  "Not practised yet": "Ainda não praticado",
+  "Subjects": "Disciplinas",
+  "School data not connected yet.": "Dados da escola ainda não conectados.",
+  "Last 7 days": "Últimos 7 dias",
+  "Last 30 days": "Últimos 30 dias",
+  "No linked students yet.": "Nenhum aluno vinculado ainda."
 }

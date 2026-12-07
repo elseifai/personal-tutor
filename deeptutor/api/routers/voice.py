@@ -133,6 +133,10 @@ async def speech_to_text(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail="Audio exceeds the 25 MB limit.",
         )
+    if not language:
+        from deeptutor.multi_user.school_voice import stt_language_hint
+
+        language = stt_language_hint()
     try:
         text = await transcribe_audio(
             audio,

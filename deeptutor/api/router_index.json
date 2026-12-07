@@ -1,5 +1,5 @@
 {
-  "fingerprint": "e9b47f648d478a75e09850ff29b24256f84f9a4079abd024fecdf7f4639aa7a8",
+  "fingerprint": "0718346c50d2e47fd1e59f52dd597b4cb5b80cf2999d6d64893fcff8e0578810",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -292,6 +292,48 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.school:router": [
+      {
+        "path": "/dashboard",
+        "name": "my_dashboard",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/dashboard/students/{student_id}",
+        "name": "student_dashboard",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/school-day",
+        "name": "my_school_day",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/dmit",
+        "name": "get_dmit",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/dmit",
+        "name": "put_dmit",
+        "kind": "http",
+        "methods": [
+          "PUT"
         ]
       }
     ],

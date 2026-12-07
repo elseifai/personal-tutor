@@ -6903,5 +6903,22 @@
   "Get ModelGo Key": "取得 ModelGo 金鑰",
   "Configure in Settings": "前往設定",
   "Parent": "家長",
-  "Sign in with Google": "使用 Google 登入"
+  "Sign in with Google": "使用 Google 登入",
+  "School progress": "學校學習進度",
+  "Learning time": "學習時間",
+  "min": "分鐘",
+  "Active days": "活躍天數",
+  "Day streak": "連續天數",
+  "Homework done": "已完成作業",
+  "Average mastery": "平均掌握度",
+  "Quiz accuracy": "測驗正確率",
+  "Focus score": "專注度",
+  "Upcoming tests": "即將到來的考試",
+  "Readiness": "準備度",
+  "Not practised yet": "尚未練習",
+  "Subjects": "科目",
+  "School data not connected yet.": "尚未連接學校資料。",
+  "Last 7 days": "最近 7 天",
+  "Last 30 days": "最近 30 天",
+  "No linked students yet.": "尚無連結的學生。"
 }

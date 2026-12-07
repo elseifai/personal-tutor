@@ -34,6 +34,17 @@
       "order": 544
     },
     {
+      "reference": "deeptutor.api.routers.school:router",
+      "options": {
+        "prefix": "/api/school",
+        "tags": [
+          "school"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 545
+    },
+    {
       "reference": "deeptutor.api.routers.outputs:router",
       "options": {
         "prefix": "/files/outputs",

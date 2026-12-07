@@ -6903,5 +6903,22 @@
   "Get ModelGo Key": "ModelGo Anahtarı Al",
   "Configure in Settings": "Ayarlarda Yapılandır",
   "Parent": "Veli",
-  "Sign in with Google": "Google ile oturum aç"
+  "Sign in with Google": "Google ile oturum aç",
+  "School progress": "Okul ilerlemesi",
+  "Learning time": "Öğrenme süresi",
+  "min": "dk",
+  "Active days": "Aktif günler",
+  "Day streak": "Gün serisi",
+  "Homework done": "Tamamlanan ödevler",
+  "Average mastery": "Ortalama ustalık",
+  "Quiz accuracy": "Test doğruluğu",
+  "Focus score": "Odak puanı",
+  "Upcoming tests": "Yaklaşan sınavlar",
+  "Readiness": "Hazırlık",
+  "Not practised yet": "Henüz çalışılmadı",
+  "Subjects": "Dersler",
+  "School data not connected yet.": "Okul verileri henüz bağlanmadı.",
+  "Last 7 days": "Son 7 gün",
+  "Last 30 days": "Son 30 gün",
+  "No linked students yet.": "Henüz bağlı öğrenci yok."
 }

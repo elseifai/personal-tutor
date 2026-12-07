@@ -27,6 +27,7 @@ import hashlib
 import logging
 import os
 from pathlib import Path
+import re
 import secrets
 from typing import Any
 from urllib.parse import urlencode
@@ -202,11 +203,51 @@ def _link_parents(email: str, role: str, settings: dict[str, Any]) -> None:
             pass  # already linked, or the account types do not allow it
 
 
+#: Learning modes a school student may use: chat, the guided learning path,
+#: reading, short video lessons and visual explanations.
+SCHOOL_STUDENT_CAPABILITIES = [
+    "chat",
+    "mastery_path",
+    "immersive_reading",
+    "video_lesson",
+    "visualize",
+]
+
+
+def age_band_for_grade(grade: Any) -> str:
+    """Map a school grade (1-12, or LKG/UKG) to the tutor's age bands."""
+    text = str(grade or "").strip().lower()
+    match = re.search(r"\d+", text)
+    if not match:
+        return "6-8" if text in {"lkg", "ukg", "nursery", "kg"} else "9-12"
+    number = int(match.group())
+    if number <= 3:
+        return "6-8"
+    if number <= 7:
+        return "9-12"
+    return "13-15"
+
+
+def school_student_grant(user_id: str, username: str) -> dict[str, Any]:
+    """The learner grant, widened to the school's learning modes and the student's age."""
+    from .grants import learner_grant
+    from .identity import get_learner_profile
+
+    grant = learner_grant(user_id)
+    profile = get_learner_profile(username) or {}
+    policy = grant["learning_policy"]
+    policy["age_band"] = age_band_for_grade(profile.get("grade_level"))
+    policy["allowed_capabilities"] = list(SCHOOL_STUDENT_CAPABILITIES)
+    policy["default_capability"] = "chat"
+    policy["allowed_surfaces"] = ["chat", "reading", "learning"]
+    return grant
+
+
 def provision_account(email: str, settings: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Return ``(username, record)`` for ``email``, creating it on first sign-in."""
     from deeptutor.services.auth import hash_password
 
-    from .grants import learner_grant, save_grant
+    from .grants import save_grant
     from .identity import get_user, load_users, save_user
 
     existing = get_user(email)
@@ -237,8 +278,8 @@ def provision_account(email: str, settings: dict[str, Any]) -> tuple[str, dict[s
             status_code=403,
         )
     if preset == "learner":
-        save_grant(str(record["id"]), learner_grant(str(record["id"])))
         apply_student_profile(email, settings)
+        save_grant(str(record["id"]), school_student_grant(str(record["id"]), email))
     _link_parents(email, role, settings)
     logger.info("Created %s account for a Google sign-in", role)
     return email, get_user(email) or record
