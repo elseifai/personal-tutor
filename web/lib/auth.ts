@@ -22,6 +22,8 @@ export interface AuthStatus {
   preset?: "standard" | "learner" | "custom" | null;
   /** School mode: the school manages this account's settings. */
   school_managed?: boolean;
+  /** School mode is on (true for the admin too). */
+  school_mode?: boolean;
   /** Avatar marker: "", "icon:<name>:<color>", or "img:<version>". */
   avatar?: string;
   learning_policy?: {

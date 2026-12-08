@@ -27,6 +27,10 @@ export interface AuthStatusState {
    * absent instead of offered and then rejected (#1222).
    */
   learningPolicy: LearningPolicyState | null;
+  /** Account role from the backend ("admin", "teacher", "student", "parent", "user"). */
+  role: string | null;
+  /** School mode is on: the shell shows the school pages for this role. */
+  schoolMode: boolean;
 }
 
 const INITIAL: AuthStatusState = {
@@ -37,6 +41,8 @@ const INITIAL: AuthStatusState = {
   statusAvailable: false,
   loading: true,
   learningPolicy: null,
+  role: null,
+  schoolMode: false,
 };
 
 function learningPolicyFromStatus(
@@ -72,6 +78,8 @@ function loadAuthStatus(): Promise<AuthStatusState> {
     statusAvailable: status !== null,
     loading: false,
     learningPolicy: learningPolicyFromStatus(status),
+    role: typeof status?.role === "string" ? status.role : null,
+    schoolMode: Boolean(status?.school_mode),
   }));
 }
 
