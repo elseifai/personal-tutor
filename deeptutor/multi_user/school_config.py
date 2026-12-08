@@ -41,11 +41,13 @@ variables override the file, so packaged apps can inject them at launch.
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import datetime
 import json
 import logging
 import os
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import paths
 
@@ -53,7 +55,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_REDIRECT_URI = "http://127.0.0.1:8001/api/auth/google/callback"
 DEFAULT_FRONTEND_URL = "http://127.0.0.1:3782/"
-DEFAULT_LANGUAGE = "English"
+DEFAULT_LANGUAGE = "English (UK)"
+DEFAULT_TIMEZONE = "Asia/Kolkata"
 
 #: Google Workspace apps a school can connect. Each name expands to the
 #: read-only scopes the tutor needs; nothing here can send mail or edit data.
@@ -102,6 +105,20 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         },
     },
     "guardrails": {"enabled": True, "extra_blocked_terms": []},
+    # The school's defaults for every student account. Students cannot change
+    # these; only the school (this file) can.
+    "student_defaults": {
+        "quizzes": True,
+        "web_search": True,
+        "daily_minutes": 60,
+        "daily_questions": 100,
+        "homework_help": "graded",
+        "auto_read_aloud_max_grade": 6,
+        "leaderboard": True,
+        "clear_chats_each_year": True,
+        "academic_year_start": "04-01",
+        "timezone": DEFAULT_TIMEZONE,
+    },
 }
 
 
@@ -203,6 +220,8 @@ def load_school_settings() -> dict[str, Any]:
     guardrails["enabled"] = bool(guardrails.get("enabled", True))
     guardrails["extra_blocked_terms"] = _lower_list(guardrails.get("extra_blocked_terms"))
 
+    settings["student_defaults"] = _normalize_student_defaults(settings["student_defaults"])
+
     settings["enabled"] = bool(settings.get("enabled"))
     settings["default_language"] = (
         str(settings.get("default_language") or "").strip() or DEFAULT_LANGUAGE
@@ -210,6 +229,48 @@ def load_school_settings() -> dict[str, Any]:
     settings["tutor_name"] = str(settings.get("tutor_name") or "").strip() or "School Tutor"
     settings["school_name"] = str(settings.get("school_name") or "").strip()
     return settings
+
+
+def _int_setting(value: Any, default: int, *, minimum: int = 0) -> int:
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, number)
+
+
+def _normalize_student_defaults(raw: dict[str, Any]) -> dict[str, Any]:
+    base = DEFAULT_SETTINGS["student_defaults"]
+    result = dict(base)
+    for key in ("quizzes", "web_search", "leaderboard", "clear_chats_each_year"):
+        result[key] = bool(raw.get(key, base[key]))
+    # 0 turns a daily limit off.
+    result["daily_minutes"] = _int_setting(raw.get("daily_minutes"), base["daily_minutes"])
+    result["daily_questions"] = _int_setting(raw.get("daily_questions"), base["daily_questions"])
+    help_mode = str(raw.get("homework_help") or "").strip().lower()
+    result["homework_help"] = help_mode if help_mode in {"graded", "hints_only"} else "graded"
+    result["auto_read_aloud_max_grade"] = _int_setting(
+        raw.get("auto_read_aloud_max_grade"), base["auto_read_aloud_max_grade"]
+    )
+    start = str(raw.get("academic_year_start") or "").strip()
+    try:
+        month, day = (int(part) for part in start.split("-"))
+        datetime(2001, month, day)
+        result["academic_year_start"] = f"{month:02d}-{day:02d}"
+    except (ValueError, TypeError):
+        result["academic_year_start"] = base["academic_year_start"]
+    tz_name = str(raw.get("timezone") or "").strip()
+    try:
+        ZoneInfo(tz_name)
+        result["timezone"] = tz_name
+    except (ZoneInfoNotFoundError, ValueError):
+        result["timezone"] = DEFAULT_TIMEZONE
+    return result
+
+
+def school_timezone(settings: dict[str, Any] | None = None) -> ZoneInfo:
+    settings = settings or load_school_settings()
+    return ZoneInfo(settings["student_defaults"]["timezone"])
 
 
 def google_sign_in_configured(settings: dict[str, Any] | None = None) -> bool:

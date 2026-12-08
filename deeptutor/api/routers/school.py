@@ -4,6 +4,8 @@
                                              child, a student sees themself
 * ``GET  /dashboard/students/{user_id}``    one student (admin, teacher, or linked parent)
 * ``GET  /me/school-day``                   a student's timetable, homework and tests
+* ``GET  /me/settings``                     the school's defaults for this student and
+                                             what is left of today's limits
 * ``GET  /students/{user_id}/dmit``         stored DMIT profile and guidance (admin, teacher)
 * ``PUT  /students/{user_id}/dmit``         upload or replace a DMIT report (admin)
 """
@@ -95,6 +97,23 @@ async def my_school_day(payload: Any = Depends(require_auth)) -> dict[str, Any]:
     user_id, _role = _caller(payload)
     username, _record = _student(user_id)
     return await get_school_day(user_id, username)
+
+
+@router.get("/me/settings")
+async def my_school_settings(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    import asyncio
+
+    from deeptutor.multi_user.school_limits import usage_for
+    from deeptutor.multi_user.school_student import student_settings_view
+
+    _require_enabled()
+    user_id, _role = _caller(payload)
+    _username, record = _student(user_id)
+    settings = load_school_settings()
+    return {
+        "defaults": student_settings_view(settings, record),
+        "usage_today": await asyncio.to_thread(usage_for, user_id, settings),
+    }
 
 
 @router.get("/students/{student_id}/dmit")

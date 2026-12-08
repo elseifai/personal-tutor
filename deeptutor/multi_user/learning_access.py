@@ -29,7 +29,11 @@ def learning_policy_for_user(user_id: str, *, is_admin: bool = False) -> dict[st
         from .school_config import school_managed_policy
 
         policy = school_managed_policy(user_id)
-    return deepcopy(policy) if isinstance(policy, dict) else None
+    if not isinstance(policy, dict):
+        return None
+    from .school_student import apply_policy_defaults
+
+    return apply_policy_defaults(deepcopy(policy), user_id)
 
 
 def current_learning_policy() -> dict[str, Any] | None:
@@ -49,18 +53,25 @@ def apply_learning_policy(payload: dict[str, Any]) -> dict[str, Any]:
         raise PermissionError(
             "This learning account cannot use this mode. Please choose an allowed learning mode."
         )
+    from .school_limits import enforce_daily_limits
+    from .school_student import student_turn_tools
+
+    enforce_daily_limits()
+    # School students may use web search for research when the school allows
+    # it; the student policy keeps it to learning.
+    school_tools = student_turn_tools() or []
     return {
         **payload,
         "persona": str(policy.get("locked_persona") or ""),
         # Learners never inherit a broad tool surface from a stale session or a
         # crafted payload. Reading's context tools are mounted server-side from
         # the open material and remain available to the reading capability.
-        "tools": [],
-        "enabled_tools": [],
+        "tools": list(school_tools),
+        "enabled_tools": list(school_tools),
         "knowledge_bases": [],
         "kb_name": "",
         "enable_rag": False,
-        "enable_web_search": False,
+        "enable_web_search": "web_search" in school_tools,
         "partner_id": None,
         "bot_id": None,
     }

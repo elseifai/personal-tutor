@@ -187,12 +187,60 @@ def student_policy(settings: dict[str, Any], profile: dict[str, Any] | None) -> 
             "until they are okay.",
             "5. Never ask for or repeat personal details such as phone numbers, home "
             "address, passwords or photos.",
-            "6. Match explanations to their grade and board syllabus; prefer guiding "
-            "questions and hints over handing out full homework answers.",
-            f"7. Reply in {language} unless the student writes in another language "
-            "or asks you to switch.",
+            "6. Match explanations to their grade and board syllabus.",
+            f"7. {_language_rule(language)}",
+            *_numbered(8, _default_rules(settings)),
         ]
     )
+
+
+_HOMEWORK_GRADED = (
+    "Homework help: first judge how hard the task is for this student. For "
+    "easy, practice-level work, give a hint or a guiding question and let them "
+    "try. For medium work, explain the method step by step with a similar "
+    "worked example, then check their attempt. For hard work (multi-step "
+    "problems, projects, research tasks), or when they are still stuck after "
+    "two hints, give the full worked solution or a full researched answer, "
+    "and then ask one question to check they understood it."
+)
+_HOMEWORK_HINTS_ONLY = (
+    "Homework help: give hints, guiding questions and similar worked examples, "
+    "but never the final answer to their own homework question."
+)
+_WEB_SEARCH_RULE = (
+    "Web search is for school research and learning only. Search only for "
+    "topics a student needs for their studies, prefer educational and "
+    "government sources (NCERT, textbooks, encyclopaedias, museums, science "
+    "agencies), cite the sources you use, and never search for or open "
+    "anything rule 3 forbids, social media, games, shopping or gossip."
+)
+
+
+def _language_rule(language: str) -> str:
+    if language.strip().lower() in {"english", "english (uk)", "uk english", "british english"}:
+        return (
+            "Reply in UK English (British spelling and usage, e.g. colour, "
+            "practise, centre, metre) unless the student writes in another "
+            "language or asks you to switch."
+        )
+    return (
+        f"Reply in {language} unless the student writes in another language or "
+        "asks you to switch. When you use English, use UK spelling."
+    )
+
+
+def _default_rules(settings: dict[str, Any]) -> list[str]:
+    defaults = settings.get("student_defaults") or {}
+    rules = [
+        _HOMEWORK_HINTS_ONLY if defaults.get("homework_help") == "hints_only" else _HOMEWORK_GRADED
+    ]
+    if defaults.get("web_search", True):
+        rules.append(_WEB_SEARCH_RULE)
+    return rules
+
+
+def _numbered(start: int, rules: list[str]) -> list[str]:
+    return [f"{start + index}. {rule}" for index, rule in enumerate(rules)]
 
 
 def turn_notice(category: str) -> str:
@@ -309,4 +357,9 @@ def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str)
         notice = turn_notice(category)
     if dmit:
         policy = f"{policy}\n\n{dmit}"
+    from .school_year import pass_on_context
+
+    pass_on = pass_on_context(user_id, record or {}, settings)
+    if pass_on:
+        policy = f"{policy}\n\n{pass_on}"
     return policy, notice

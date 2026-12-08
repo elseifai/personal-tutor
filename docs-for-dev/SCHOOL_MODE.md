@@ -133,6 +133,40 @@ Each student message's category (never its text) is appended to
 `data/system/school/focus/<user id>.jsonl`; `focus_summary()` turns that into
 the focus score for the parent dashboard.
 
+## 9. Student defaults
+
+`student_defaults` in `school.json` sets what every student gets. Students cannot
+change these, and a change reaches every student on their next request:
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `quizzes` | `true` | Practice quizzes (the `deep_question` mode), including "quiz me" in chat |
+| `web_search` | `true` | Web search for school research; the policy limits it to learning and asks for educational sources |
+| `daily_minutes` | `60` | Tutor time per day (sittings of activity); `0` turns it off |
+| `daily_questions` | `100` | Questions per day; `0` turns it off |
+| `homework_help` | `"graded"` | Hints for easy work, a worked method for medium, the full solution or full researched answer for hard work or after two hints. `"hints_only"` never gives the final answer |
+| `auto_read_aloud_max_grade` | `6` | Replies are read aloud automatically up to this grade |
+| `leaderboard` | `true` | Class leaderboard for students |
+| `clear_chats_each_year` | `true` | At the new academic year, last year's chats are summarised and cleared |
+| `academic_year_start` | `"04-01"` | Month-day the academic year starts |
+| `timezone` | `"Asia/Kolkata"` | When the school day (and year) starts |
+
+Replies use UK English (British spelling) unless the student's profile language is
+another language. The interface language is English for every school account. A
+school deployment always requires sign-in, whatever `auth.json` says.
+
+Daily limits count the student's own messages since midnight in the school's
+time zone; `GET /api/school/me/settings` returns the defaults and what is left
+today. When a limit is reached the next message is declined kindly.
+
+**Pass-on summary.** The first time a student uses the tutor in a new academic
+year, a summary of the year that ended (learning time, questions, subjects and
+mastery, quiz accuracy, focus, topics studied) is saved to
+`data/system/school/passon/<user id>/<year>.json` and given to the tutor as
+context. Then, with `clear_chats_each_year`, conversations last active before
+the new year are deleted. Learning paths and mastery are kept.
+
 Code: `deeptutor/multi_user/` (`school_config.py`, `google_identity.py`,
 `school_guardrails.py`, `dmit_profile.py`, `school_day.py`, `school_voice.py`,
-`school_dashboard.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).
+`school_dashboard.py`, `school_student.py`, `school_limits.py`,
+`school_year.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).

@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 #: Language name (lower case, English or native) -> (BCP-47 code, Edge voice).
 LANGUAGES: dict[str, tuple[str, str]] = {
     "english": ("en-IN", "en-IN-NeerjaNeural"),
+    # UK English is about spelling and usage; the voice keeps an Indian accent.
+    "english (uk)": ("en-IN", "en-IN-NeerjaNeural"),
+    "uk english": ("en-IN", "en-IN-NeerjaNeural"),
+    "british english": ("en-IN", "en-IN-NeerjaNeural"),
     "hindi": ("hi-IN", "hi-IN-SwaraNeural"),
     "हिन्दी": ("hi-IN", "hi-IN-SwaraNeural"),
     "हिंदी": ("hi-IN", "hi-IN-SwaraNeural"),

@@ -653,6 +653,7 @@ class RuntimeSettingsService:
         )
         if include_process_overrides:
             payload = self._apply_auth_process_overrides(payload)
+            payload = _school_requires_login(payload)
         return payload
 
     def save_auth(self, settings: dict[str, Any]) -> dict[str, Any]:
@@ -1688,6 +1689,20 @@ def get_ws_max_size() -> int:
 # which is the safe direction — a pool retiring its own socket removes it before
 # any request can be assigned to it, so the collision cannot happen at all.
 HTTP_KEEP_ALIVE_TIMEOUT = 300
+
+
+def _school_requires_login(payload: dict[str, Any]) -> dict[str, Any]:
+    """A school deployment never runs without sign-in, whatever auth.json says."""
+    if payload.get("enabled"):
+        return payload
+    try:
+        from deeptutor.multi_user.school_config import school_mode_enabled
+
+        if school_mode_enabled():
+            return {**payload, "enabled": True}
+    except Exception:  # pragma: no cover - settings must still load
+        pass
+    return payload
 
 
 def load_auth_settings() -> dict[str, Any]:

@@ -51,7 +51,7 @@ def test_settings_default_off_without_file(mu_isolated_root):
 
     settings = load_school_settings()
     assert settings["enabled"] is False
-    assert settings["default_language"] == "English"
+    assert settings["default_language"] == "English (UK)"
     assert not google_sign_in_configured(settings)
 
 
