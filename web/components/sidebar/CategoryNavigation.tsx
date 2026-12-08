@@ -16,6 +16,7 @@ import {
   ChartLine,
   School,
   BookOpen,
+  MessageCircleQuestion,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -78,6 +79,7 @@ export function schoolLinks(
     return [
       { href: '/today', label: 'Today', icon: Sun },
       { href: '/subjects', label: 'My subjects', icon: BookOpen },
+      { href: '/ask-teacher', label: 'Ask my teacher', icon: MessageCircleQuestion },
       { href: '/today/leaderboard', label: 'Class leaderboard', icon: Trophy },
       { href: '/progress', label: 'My progress', icon: ChartLine },
     ]
@@ -86,6 +88,7 @@ export function schoolLinks(
     return [
       { href: '/my-classes', label: 'My classes', icon: School },
       { href: '/my-classes/curriculum', label: 'Class curriculum', icon: BookOpen },
+      { href: '/my-classes/doubts', label: 'Student doubts', icon: MessageCircleQuestion },
     ]
   return []
 }

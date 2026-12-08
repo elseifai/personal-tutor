@@ -1,5 +1,5 @@
 {
-  "fingerprint": "fe82a57cb31443a4b16980bf76cfe589801613d6f6c9fe0cd6473caf166c14a5",
+  "fingerprint": "1355ef631b76e7617ecdb32becb0cf45bf62824cf9e4e7a31de39e0a5932184e",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -443,6 +443,62 @@
       {
         "path": "/teacher/curriculum/{class_id}/{subject}/publish",
         "name": "publish",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/me/doubts",
+        "name": "my_doubts",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/doubts",
+        "name": "ask_teacher",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/me/doubts/{doubt_id}/reply",
+        "name": "reply_to_teacher",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/me/doubts/{doubt_id}/resolve",
+        "name": "resolve_my_doubt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/teacher/doubts",
+        "name": "teacher_doubts",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/teacher/doubts/{doubt_id}/reply",
+        "name": "answer_doubt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/teacher/doubts/{doubt_id}/resolve",
+        "name": "close_doubt",
         "kind": "http",
         "methods": [
           "POST"

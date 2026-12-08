@@ -271,6 +271,22 @@ export default function StudentToday() {
           <Limits home={home} />
           <Rewards home={home} />
           <Card
+            title={t("Ask my teacher")}
+            action={
+              <Link href="/ask-teacher" className="text-xs text-[var(--primary)] hover:underline">
+                {t("Open")}
+              </Link>
+            }
+          >
+            <p className="text-sm">
+              {home.doubts && home.doubts.replied > 0
+                ? t("Your teacher replied to {{count}} doubt(s).", { count: home.doubts.replied })
+                : home.doubts && home.doubts.waiting > 0
+                  ? t("{{count}} doubt(s) waiting for your teacher.", { count: home.doubts.waiting })
+                  : t("Stuck after asking the tutor? Ask your teacher.")}
+            </p>
+          </Card>
+          <Card
             title={t("Class leaderboard")}
             action={
               <Link href="/today/leaderboard" className="text-xs text-[var(--primary)] hover:underline">
