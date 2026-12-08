@@ -70,6 +70,25 @@ def is_owner_bound(profile: dict[str, Any]) -> bool:
     return bool(profile.get("owner_bound"))
 
 
+def _school_default_llm(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """School mode: accounts without a model grant use the admin's active model.
+
+    Students sign in by themselves, so nobody assigns them a model; the school
+    admin's selected language model is the default for every school account.
+    An explicit grant still wins.
+    """
+    from .school_config import school_mode_enabled
+
+    if not school_mode_enabled():
+        return []
+    service = catalog.get("services", {}).get("llm", {}) or {}
+    profile_id = str(service.get("active_profile_id") or "")
+    model_id = str(service.get("active_model_id") or "")
+    if not profile_id or not model_id:
+        return []
+    return [{"profile_id": profile_id, "model_ids": [model_id]}]
+
+
 def redacted_model_access(user_id: str | None = None) -> dict[str, list[dict[str, Any]]]:
     user = get_current_user()
     if user_id is None:
@@ -77,7 +96,10 @@ def redacted_model_access(user_id: str | None = None) -> dict[str, list[dict[str
     grant = load_grant(user_id)
     catalog = admin_catalog()
     result: dict[str, list[dict[str, Any]]] = {"llm": []}
-    for item in grant.get("models", {}).get("llm", []) or []:
+    granted = grant.get("models", {}).get("llm", []) or []
+    if not granted:
+        granted = _school_default_llm(catalog)
+    for item in granted:
         profile_id = str(item.get("profile_id") or item.get("id") or "")
         profile = _profile_by_id(catalog, "llm", profile_id)
         if profile is not None and is_owner_bound(profile):
