@@ -975,7 +975,9 @@ async def get_settings():
     if not user.is_admin:
         # Non-admins never see the catalog (provider URLs/keys); their model
         # choices come from /settings/llm-options (grant-filtered).
-        return {"ui": load_ui_settings()}
+        from deeptutor.multi_user.school_student import ui_overrides
+
+        return {"ui": ui_overrides(load_ui_settings())}
     from deeptutor.services.model_selection.tasks import task_kind_payload
 
     return {

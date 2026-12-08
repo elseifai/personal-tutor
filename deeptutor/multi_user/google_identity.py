@@ -34,6 +34,7 @@ from urllib.parse import urlencode
 
 from . import paths
 from .school_config import requested_scopes
+from .school_student import BASE_STUDENT_CAPABILITIES, QUIZ_CAPABILITY
 
 logger = logging.getLogger(__name__)
 
@@ -211,13 +212,9 @@ def _link_parents(email: str, role: str, settings: dict[str, Any]) -> None:
 
 #: Learning modes a school student may use: chat, the guided learning path,
 #: reading, short video lessons and visual explanations.
-SCHOOL_STUDENT_CAPABILITIES = [
-    "chat",
-    "mastery_path",
-    "immersive_reading",
-    "video_lesson",
-    "visualize",
-]
+# Every mode a school may turn on; school_student narrows it to the school's
+# live defaults on each request (quizzes can be switched off in school.json).
+SCHOOL_STUDENT_CAPABILITIES = [*BASE_STUDENT_CAPABILITIES, QUIZ_CAPABILITY]
 
 
 def age_band_for_grade(grade: Any) -> str:

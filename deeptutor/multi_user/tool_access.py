@@ -46,6 +46,11 @@ def allowed_optional_tools() -> set[str] | None:
     grant = _current_grant()
     if grant is None:
         return None
+    from .school_student import student_turn_tools
+
+    school_tools = student_turn_tools()
+    if school_tools is not None:
+        return set(school_tools)
     value = grant.get("enabled_tools")
     if value is None:
         return None
