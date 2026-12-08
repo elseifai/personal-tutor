@@ -209,3 +209,34 @@ suggests it when a student stays stuck.
 
 API: `GET|POST /api/school/me/doubts`, `POST /api/school/me/doubts/{id}/reply|resolve`,
 `GET /api/school/teacher/doubts?status=`, `POST /api/school/teacher/doubts/{id}/reply|resolve`.
+
+## 13. Several schools in one install, and demo data
+
+One install can serve several schools. In `school.json`:
+
+```json
+"schools": {"greenfield": {"name": "Greenfield Public School", "board": "CBSE"}},
+"student_profiles": {"pupil@...": {"school": "greenfield", "grade_level": "7", "section": "A"}},
+"staff_schools": {"teacher@...": "greenfield"},
+"teacher_classes": {"teacher@...": ["7-A", "7-B"]}
+```
+
+* A student's class key becomes `<school>:<grade>-<section>` (for example
+  `greenfield:7-A`), so class dashboards, leaderboards, curricula and doubts
+  never mix two schools' "7-A". Students without a school keep the plain key.
+* A teacher sees only their school's classes (`staff_schools`); `teacher_classes`
+  may list plain classes ("7-A") within that school. When `schools` is set, a
+  teacher without a school sees no classes. The admin sees every school.
+* The tutor introduces itself with the student's school name, and uses the
+  school's board when the student's profile names none.
+
+**Demo data.** `python scripts/seed_school_demo.py` (after the admin account
+exists) adds two CBSE schools (Greenfield Public School, Sunrise Vidyalaya;
+grades 4, 7, 10) and two IB schools (Lakeside International School, Horizon
+World School; grades 5, 8, 11), sections A and B, two students per class, three
+teachers and one parent per school. Students get a week of chat activity, a
+published Science chapter for the grade 7/8 A class with practice answers, and
+two "Ask my teacher" doubts per school. All demo emails end in `.example`.
+One generated password and the account list are written to
+`data/system/school/demo_accounts.txt`. Running it again keeps existing accounts
+and adds the activity only once.

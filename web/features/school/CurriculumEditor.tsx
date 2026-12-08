@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  classLabel,
   draftCurriculum,
   fetchCurriculum,
   fetchCurriculumList,
@@ -14,6 +15,7 @@ import {
   type CurriculumLesson,
   type CurriculumQuestion,
   type CurriculumSummary,
+  type SchoolNames,
 } from "@/lib/school-api";
 
 import { Card, Empty } from "./ui";
@@ -316,6 +318,7 @@ export default function CurriculumEditor() {
   const [classes, setClasses] = useState<string[]>([]);
   const [list, setList] = useState<CurriculumSummary[]>([]);
   const [classId, setClassId] = useState("");
+  const [schools, setSchools] = useState<SchoolNames | undefined>();
   const [subject, setSubject] = useState("");
   const [draftForm, setDraftForm] = useState({
     board: "CBSE",
@@ -333,6 +336,7 @@ export default function CurriculumEditor() {
     fetchCurriculumList()
       .then((result) => {
         setClasses(result.classes);
+        setSchools(result.schools);
         setList(result.curricula);
         setClassId((current) => current || result.classes[0] || "");
       })
@@ -380,7 +384,9 @@ export default function CurriculumEditor() {
                       onClick={() => void open(item)}
                       className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-[var(--muted)]"
                     >
-                      <span className="w-16 text-[var(--muted-foreground)]">{item.class}</span>
+                      <span className="min-w-16 text-[var(--muted-foreground)]">
+                        {classLabel(item.class, schools)}
+                      </span>
                       <span className="flex-1">{item.subject}</span>
                       <span className="text-xs text-[var(--muted-foreground)]">
                         {item.chapters} {t("chapters")} · {item.lessons} {t("lessons")}
@@ -413,7 +419,7 @@ export default function CurriculumEditor() {
                   >
                     {classes.map((item) => (
                       <option key={item} value={item}>
-                        {item}
+                        {classLabel(item, schools)}
                       </option>
                     ))}
                   </select>
@@ -530,7 +536,7 @@ export default function CurriculumEditor() {
                 ← {t("All curricula")}
               </button>
               <h2 className="text-lg font-semibold">
-                {curriculum.class} · {curriculum.subject}{" "}
+                {classLabel(curriculum.class, schools)} · {curriculum.subject}{" "}
                 <span className="text-sm font-normal text-[var(--muted-foreground)]">
                   ({curriculum.status === "published" ? t("Published") : t("Draft")})
                 </span>

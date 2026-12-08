@@ -30,6 +30,14 @@ Example ``data/system/school.json``::
       "guardrails": {"enabled": true, "extra_blocked_terms": []}
     }
 
+One install can serve several schools. List them under ``schools`` (id ->
+name and board), put each student in one with ``student_profiles[email].school``
+and each teacher with ``staff_schools[email]``. Classes, leaderboards,
+curriculum and doubts are then kept apart per school::
+
+    "schools": {"dps-north": {"name": "DPS North", "board": "CBSE"}},
+    "staff_schools": {"teacher@dpsnorth.example.in": "dps-north"}
+
 ``student_profiles`` is the per-student board, grade and language. It is
 applied every time the student signs in, so the school's record stays the
 source of truth; a student without a language gets ``default_language``.
@@ -46,6 +54,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -92,6 +101,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "workspace_scopes": ["classroom", "calendar", "tasks"],
     },
     "student_profiles": {},
+    # school id -> {"name": ..., "board": ...}. Empty means a single school.
+    "schools": {},
+    # teacher email -> school id they teach at.
+    "staff_schools": {},
     # teacher email -> classes they see on the teacher dashboard, e.g. ["7-A"].
     # A teacher without an entry sees every class.
     "teacher_classes": {},
@@ -201,6 +214,18 @@ def load_school_settings() -> dict[str, Any]:
         else {}
     )
 
+    settings["schools"] = _normalize_schools(settings.get("schools"))
+    raw_staff = settings.get("staff_schools")
+    settings["staff_schools"] = (
+        {
+            str(k).strip().lower(): school_slug(v)
+            for k, v in raw_staff.items()
+            if school_slug(v) in settings["schools"]
+        }
+        if isinstance(raw_staff, dict)
+        else {}
+    )
+
     raw_classes = settings.get("teacher_classes")
     settings["teacher_classes"] = (
         {
@@ -252,6 +277,44 @@ def load_school_settings() -> dict[str, Any]:
     settings["tutor_name"] = str(settings.get("tutor_name") or "").strip() or "School Tutor"
     settings["school_name"] = str(settings.get("school_name") or "").strip()
     return settings
+
+
+def school_slug(value: Any) -> str:
+    """A school id: lower-case letters, digits and hyphens."""
+    return re.sub(r"[^a-z0-9]+", "-", str(value or "").strip().lower()).strip("-")[:40]
+
+
+def _normalize_schools(raw: Any) -> dict[str, dict[str, str]]:
+    if not isinstance(raw, dict):
+        return {}
+    schools: dict[str, dict[str, str]] = {}
+    for key, value in raw.items():
+        school_id = school_slug(key)
+        if not school_id:
+            continue
+        info = value if isinstance(value, dict) else {}
+        schools[school_id] = {
+            "name": str(info.get("name") or key).strip()[:80],
+            "board": str(info.get("board") or "").strip()[:40],
+        }
+    return schools
+
+
+def student_school(email: str, settings: dict[str, Any]) -> str:
+    """The id of the student's school, or "" for a single-school install."""
+    profile = settings["student_profiles"].get(str(email).lower(), {})
+    school_id = school_slug(profile.get("school"))
+    return school_id if school_id in settings["schools"] else ""
+
+
+def staff_school(email: str, settings: dict[str, Any]) -> str:
+    """The id of the school a teacher works at, or "" when not set."""
+    return settings["staff_schools"].get(str(email).lower(), "")
+
+
+def school_display_name(school_id: str, settings: dict[str, Any]) -> str:
+    info = settings["schools"].get(school_id)
+    return info["name"] if info else settings["school_name"]
 
 
 def _int_setting(value: Any, default: int, *, minimum: int = 0) -> int:

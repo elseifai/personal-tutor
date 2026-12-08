@@ -38,6 +38,7 @@ import time
 from typing import Any
 
 from . import paths
+from .school_config import staff_school, student_school
 
 logger = logging.getLogger(__name__)
 
@@ -237,9 +238,22 @@ def class_key(email: str, record: dict[str, Any], settings: dict[str, Any]) -> s
         or ""
     ).strip()
     section = str(school_profile.get("section") or "").strip().upper()
-    if not grade:
-        return "Unassigned"
-    return f"{grade}-{section}" if section else grade
+    local = (f"{grade}-{section}" if section else grade) if grade else "Unassigned"
+    school_id = student_school(email, settings)
+    # With several schools the key carries the school, so "7-A" at one school
+    # never mixes with "7-A" at another.
+    return f"{school_id}:{local}" if school_id else local
+
+
+def split_class_key(key: str) -> tuple[str, str]:
+    """``("dps-north", "7-A")`` for ``"dps-north:7-A"``; ``("", key)`` otherwise."""
+    school_id, sep, local = str(key).partition(":")
+    return (school_id, local) if sep else ("", str(key))
+
+
+def school_names(settings: dict[str, Any]) -> dict[str, str]:
+    """School id -> display name, for labelling class keys."""
+    return {school_id: info["name"] for school_id, info in settings["schools"].items()}
 
 
 def first_name(email: str, settings: dict[str, Any]) -> str:
@@ -295,11 +309,18 @@ def teacher_classes(username: str, role: str, settings: dict[str, Any]) -> list[
     every = sorted({class_key(e, r, settings) for e, r in school_students(settings)})
     if role == "admin":
         return every
+    school_id = staff_school(username, settings)
+    if settings["schools"]:
+        # A teacher sees only their own school's classes; one with no school
+        # set sees none rather than every school's.
+        every = [key for key in every if split_class_key(key)[0] == school_id] if school_id else []
     mapped = settings.get("teacher_classes", {}).get(username.lower())
     if not mapped:
         return every
     allowed = {str(item).strip().upper() for item in mapped}
-    return [key for key in every if key.upper() in allowed]
+    return [
+        key for key in every if key.upper() in allowed or split_class_key(key)[1].upper() in allowed
+    ]
 
 
 def _week_points(user_id: str, tz: Any, since: float) -> int:

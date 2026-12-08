@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { fetchStudentHome, type StudentHome } from "@/lib/school-api";
+import { classLabel, fetchStudentHome, type StudentHome } from "@/lib/school-api";
 
 import LeaderboardList from "./LeaderboardList";
 import { Bar, Card, Empty, Tile, percent } from "./ui";
@@ -235,7 +235,7 @@ export default function StudentToday() {
             {t("Hello, {{name}}!", { name: home.name })}
           </h1>
           <p className="text-sm text-[var(--muted-foreground)]">
-            {home.class} · {home.date}
+            {classLabel(home.class)} · {home.date}
           </p>
         </div>
         <Link

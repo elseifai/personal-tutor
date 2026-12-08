@@ -145,9 +145,9 @@ def classify_message(text: str, extra_blocked_terms: list[str] | None = None) ->
     return ON_TOPIC
 
 
-def identity_policy(settings: dict[str, Any]) -> str:
+def identity_policy(settings: dict[str, Any], school: str | None = None) -> str:
     tutor = settings["tutor_name"]
-    school = settings["school_name"]
+    school = settings["school_name"] if school is None else school
     where = f" for {school}" if school else ""
     return (
         f"You are {tutor}, the AI tutor{where}. If anyone asks what you are, which "
@@ -364,7 +364,13 @@ def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str)
     settings = load_school_settings()
     if not settings["enabled"]:
         return "", ""
-    policy = identity_policy(settings)
+    from .identity import get_user_by_id
+    from .school_config import school_display_name, staff_school, student_school
+
+    account = get_user_by_id(user_id)
+    username = account[0] if account else ""
+    school_id = student_school(username, settings) or staff_school(username, settings)
+    policy = identity_policy(settings, school_display_name(school_id, settings))
     if not is_student_account(record):
         return policy, ""
     from .dmit_profile import load_dmit_profile, prompt_block
@@ -372,7 +378,10 @@ def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str)
     dmit = prompt_block(load_dmit_profile(user_id))
     notice = ""
     if settings["guardrails"]["enabled"]:
-        profile = (record or {}).get("learner_profile")
+        profile = dict((record or {}).get("learner_profile") or {})
+        board = settings["schools"].get(school_id, {}).get("board")
+        if board and not profile.get("curriculum"):
+            profile["curriculum"] = board  # the school's board, unless the student has one
         policy = f"{policy}\n\n{student_policy(settings, profile)}"
         category = classify_message(message, settings["guardrails"]["extra_blocked_terms"])
         try:
