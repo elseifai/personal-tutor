@@ -33,7 +33,7 @@ admin.
     "frontend_url": "http://127.0.0.1:3782/",
     "student_domains": ["students.example.edu.in"],
     "teacher_domains": ["example.edu.in"],
-    "allow_parent_accounts": true,
+    "default_role": "student",
     "role_overrides": {"principal@example.edu.in": "teacher"},
     "parent_links": {"parent@gmail.com": ["child@students.example.edu.in"]},
     "workspace_scopes": ["classroom", "calendar", "tasks"]
@@ -50,7 +50,7 @@ admin.
 | Setting | Meaning |
 | --- | --- |
 | `student_domains` / `teacher_domains` | Email domains that become student or teacher accounts on first sign-in. |
-| `allow_parent_accounts` | Any other verified Google account becomes a parent account. Set `false` to allow only school domains. |
+| `default_role` | Role for any other verified Google account: `student` (default, so every student email can sign in), `parent`, or `none` to allow only listed domains and people. Parents listed in `parent_links` always get the parent role. |
 | `role_overrides` | Per-email role (`student`, `teacher`, `parent`). Admin is never granted through Google. |
 | `parent_links` | Parent email → children's emails. Linked with the "view reports" permission when both have signed in. |
 | `student_profiles` | Board (`curriculum`), `grade_level` and `language` per student, re-applied at every sign-in. Students without a language get `default_language`. |
@@ -111,7 +111,16 @@ students see their own. `GET /api/school/dashboard?days=7|30` returns:
 - School: homework done vs set, Classroom work due, and readiness for each
   upcoming test (mastery of learning paths matching its subject or syllabus).
 
-## 7. Guardrails
+## 7. School-managed accounts
+
+In school mode only the admin configures the app. Every other account
+(student, parent, teacher, or a password account an admin created) runs under
+the school's default learning policy: no model, provider, service, tool, MCP or
+plugin settings, and no self-editing of the learning profile. The web app shows
+non-admins only the General and Appearance settings, and "Models & services"
+is admin-only in every mode.
+
+## 8. Guardrails
 
 For student accounts the tutor gets a standing policy (stay on learning, redirect
 distractions kindly, refuse unsafe requests, care response with the Tele MANAS

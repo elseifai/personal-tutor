@@ -20,6 +20,8 @@ export interface AuthStatus {
   is_admin?: boolean;
   /** Server-side account preset; null for identities without a local account. */
   preset?: "standard" | "learner" | "custom" | null;
+  /** School mode: the school manages this account's settings. */
+  school_managed?: boolean;
   /** Avatar marker: "", "icon:<name>:<color>", or "img:<version>". */
   avatar?: string;
   learning_policy?: {

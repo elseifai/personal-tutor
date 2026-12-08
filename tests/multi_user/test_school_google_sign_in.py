@@ -18,7 +18,7 @@ SCHOOL = {
         "client_secret": "client-secret",
         "student_domains": ["students.example.in"],
         "teacher_domains": ["example.in"],
-        "allow_parent_accounts": True,
+        "default_role": "student",
         "role_overrides": {"head@other.in": "teacher"},
         "parent_links": {"mum@gmail.com": ["asha@students.example.in"]},
         "workspace_scopes": ["calendar", "classroom", "not-a-scope"],
@@ -72,6 +72,7 @@ def test_settings_drop_unknown_scopes_and_keep_redirect_on_8001(school):
         ("ms.rao@example.in", ("teacher", "standard")),
         ("head@other.in", ("teacher", "standard")),
         ("mum@gmail.com", ("parent", "standard")),
+        ("anyone@gmail.com", ("student", "learner")),
     ],
 )
 def test_resolve_role(school, email, expected):
@@ -80,10 +81,10 @@ def test_resolve_role(school, email, expected):
     assert resolve_role(email, school) == expected
 
 
-def test_unknown_accounts_rejected_when_parents_disabled(school):
+def test_unknown_accounts_rejected_when_default_role_is_none(school):
     from deeptutor.multi_user.google_identity import GoogleSignInError, resolve_role
 
-    school["google"]["allow_parent_accounts"] = False
+    school["google"]["default_role"] = "none"
     with pytest.raises(GoogleSignInError) as exc:
         resolve_role("someone@gmail.com", school)
     assert exc.value.status_code == 403

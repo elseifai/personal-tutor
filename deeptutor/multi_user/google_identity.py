@@ -146,7 +146,9 @@ def verified_email(userinfo: dict[str, Any]) -> str:
 def resolve_role(email: str, settings: dict[str, Any]) -> tuple[str, str]:
     """Return ``(role, preset)`` for a first-time Google sign-in.
 
-    Order: explicit override, teacher domain, student domain, parent account.
+    Order: explicit override, teacher domain, student domain, a parent listed
+    in ``parent_links``, then ``default_role`` (``student`` unless the school
+    changes it, so every student email can sign in and start learning).
     Google sign-in never creates an admin; admins keep their password login.
     """
     google = settings["google"]
@@ -158,7 +160,11 @@ def resolve_role(email: str, settings: dict[str, Any]) -> tuple[str, str]:
         return "teacher", "standard"
     if domain in google["student_domains"]:
         return "student", "learner"
-    if google["allow_parent_accounts"]:
+    if email in google["parent_links"]:
+        return "parent", "standard"
+    if google["default_role"] == "student":
+        return "student", "learner"
+    if google["default_role"] == "parent":
         return "parent", "standard"
     raise GoogleSignInError(
         "This Google account is not part of the school. Ask the school to add it.",

@@ -91,13 +91,20 @@ export function isSettingsLeafVisible(
   leaf: SettingsLeaf,
   access: SettingsAccess,
 ): boolean {
+  if (access.schoolManaged && !SCHOOL_MANAGED_VISIBLE.has(leaf.key)) return false;
   return !(leaf.adminOnly && access.hideAdminOnly);
 }
+
+/** In school mode non-admins only see their personal basics. */
+export const SCHOOL_MANAGED_VISIBLE = new Set(["general", "appearance"]);
 
 export function isSettingsCategoryVisible(
   category: SettingsCategory,
   access: SettingsAccess,
 ): boolean {
+  if (access.schoolManaged && !category.children && !SCHOOL_MANAGED_VISIBLE.has(category.key)) {
+    return false;
+  }
   if (category.learnerOnly && !access.showLearnerOnly) return false;
   if (category.guardianOnly && !access.showGuardianOnly) return false;
   return (
@@ -403,7 +410,8 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     blurb: "Language, embedding, search, voice, and generation models",
     icon: Boxes,
     href: "/settings#models",
-    children: MODEL_CHILDREN,
+    // Models & services are configured by the admin only, in every mode.
+    children: MODEL_CHILDREN.map((leaf) => ({ ...leaf, adminOnly: true })),
   },
   {
     key: "knowledge",

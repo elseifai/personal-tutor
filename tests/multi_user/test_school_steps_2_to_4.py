@@ -375,3 +375,36 @@ def test_dmit_upload_is_admin_only(school_client):
     assert client.get(url, headers=as_("admin")).json()["profile"]["primary_character"]
     bad = client.put(url, json={"name": "x"}, headers=as_("admin"))
     assert bad.status_code == 422
+
+
+# ------------------------------------------------------- school-managed accounts
+
+
+def test_every_non_admin_gets_the_school_policy_in_school_mode(mu_isolated_root):
+    from deeptutor.multi_user.identity import save_user
+    from deeptutor.multi_user.learning_access import learning_policy_for_user
+
+    save_user("admin", "$2b$12$x", role="admin")
+    parent = save_user("mum@gmail.com", "$2b$12$x", role="parent")
+    assert learning_policy_for_user(parent["id"]) is None  # school mode off
+
+    _school()
+    policy = learning_policy_for_user(parent["id"])
+    assert policy is not None
+    assert "chat" in policy["allowed_capabilities"]
+    assert learning_policy_for_user("x", is_admin=True) is None
+
+
+def test_settings_surface_is_denied_to_school_accounts(mu_isolated_root, as_user):
+    from deeptutor.api.routers.auth import _learning_surface_for_path
+    from deeptutor.multi_user.identity import save_user
+    from deeptutor.multi_user.learning_access import assert_learning_surface
+
+    _school()
+    save_user("admin", "$2b$12$x", role="admin")
+    teacher = save_user("t@s.in", "$2b$12$x", role="teacher")
+    surface = _learning_surface_for_path("/api/settings/apply/provider", "POST")
+    with as_user(teacher["id"], role="teacher"):
+        with pytest.raises(PermissionError):
+            assert_learning_surface(surface)
+        assert_learning_surface("chat")
