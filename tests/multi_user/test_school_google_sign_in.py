@@ -220,4 +220,4 @@ def test_open_redirects_are_neutralised(client):
     done = client.get(
         f"/api/auth/google/callback?code=good-code&state={state}", follow_redirects=False
     )
-    assert done.headers["location"] == "http://127.0.0.1:3782/"
+    assert done.headers["location"] == "http://127.0.0.1:3782/today"

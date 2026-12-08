@@ -6,6 +6,12 @@
 * ``GET  /me/school-day``                   a student's timetable, homework and tests
 * ``GET  /me/settings``                     the school's defaults for this student and
                                              what is left of today's limits
+* ``GET  /me/home``                         the student's Today page: classes, homework, next
+                                             test, limits, streak, coins, badges, leaderboard
+* ``GET  /me/leaderboard``                  this week's class leaderboard (first names only)
+* ``GET  /teacher/classes``                 classes this teacher or admin can see
+* ``GET  /teacher/classes/{class}``         each student's week and who needs attention
+* ``PUT  /teacher/classes/{class}/leaderboard``  switch the class leaderboard on or off
 * ``GET  /students/{user_id}/dmit``         stored DMIT profile and guidance (admin, teacher)
 * ``PUT  /students/{user_id}/dmit``         upload or replace a DMIT report (admin)
 """
@@ -114,6 +120,96 @@ async def my_school_settings(payload: Any = Depends(require_auth)) -> dict[str, 
         "defaults": student_settings_view(settings, record),
         "usage_today": await asyncio.to_thread(usage_for, user_id, settings),
     }
+
+
+@router.get("/me/home")
+async def my_home(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_progress import student_home
+
+    _require_enabled()
+    user_id, _role = _caller(payload)
+    username, record = _student(user_id)
+    return await student_home(user_id, username, record, load_school_settings())
+
+
+@router.get("/me/leaderboard")
+async def my_leaderboard(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    import asyncio
+
+    from deeptutor.multi_user.school_progress import leaderboard
+
+    _require_enabled()
+    user_id, _role = _caller(payload)
+    username, record = _student(user_id)
+    return await asyncio.to_thread(leaderboard, user_id, username, record, load_school_settings())
+
+
+def _staff_classes(payload: Any) -> list[str]:
+    from deeptutor.multi_user.school_progress import teacher_classes
+
+    user_id, role = _caller(payload)
+    if role not in {"admin", "teacher"}:
+        raise HTTPException(status_code=403, detail="Only teachers can view classes.")
+    account = get_user_by_id(user_id)
+    username = account[0] if account else ""
+    return teacher_classes(username, role, load_school_settings())
+
+
+@router.get("/teacher/classes")
+async def list_classes(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_progress import (
+        class_key,
+        leaderboard_enabled,
+        school_students,
+    )
+
+    _require_enabled()
+    classes = _staff_classes(payload)
+    settings = load_school_settings()
+    sizes: dict[str, int] = {}
+    for email, record in school_students(settings):
+        key = class_key(email, record, settings)
+        sizes[key] = sizes.get(key, 0) + 1
+    return {
+        "classes": [
+            {
+                "class": key,
+                "students": sizes.get(key, 0),
+                "leaderboard_enabled": leaderboard_enabled(key, settings),
+            }
+            for key in classes
+        ]
+    }
+
+
+@router.get("/teacher/classes/{class_id}")
+async def get_class(
+    class_id: str, days: int = Query(default=7), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_progress import class_view
+
+    _require_enabled()
+    if class_id not in _staff_classes(payload):
+        raise HTTPException(status_code=404, detail="Class not found.")
+    return await class_view(class_id, load_school_settings(), days=_days(days))
+
+
+@router.put("/teacher/classes/{class_id}/leaderboard")
+async def put_class_leaderboard(
+    class_id: str,
+    body: dict[str, Any] = Body(...),
+    payload: Any = Depends(require_auth),
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_progress import set_leaderboard_enabled
+
+    _require_enabled()
+    if class_id not in _staff_classes(payload):
+        raise HTTPException(status_code=404, detail="Class not found.")
+    enabled = body.get("enabled")
+    if not isinstance(enabled, bool):
+        raise HTTPException(status_code=422, detail='Send {"enabled": true or false}.')
+    set_leaderboard_enabled(class_id, enabled)
+    return {"class": class_id, "leaderboard_enabled": enabled}
 
 
 @router.get("/students/{student_id}/dmit")

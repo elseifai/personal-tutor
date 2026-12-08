@@ -161,8 +161,11 @@ async def google_sign_in_callback(
         await _fetch_dmit_once(user_id, username, settings)
     token = create_token(username, role, user_id)
     landing = _safe_next(sealed.get("next"))
-    if role == "parent" and landing == "/":
-        landing = "/progress"  # parents land on their children's dashboard
+    if landing == "/":
+        # Each school role lands on its own page.
+        landing = {"parent": "/progress", "student": "/today", "teacher": "/my-classes"}.get(
+            role, landing
+        )
     response = _frontend_redirect(settings, landing)
     response.set_cookie(value=token, max_age=_COOKIE_MAX_AGE, **_cookie_attrs())
     _clear_state_cookie(response)

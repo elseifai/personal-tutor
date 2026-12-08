@@ -352,6 +352,8 @@ class AuthStatusResponse(BaseModel):
     # School mode: settings are managed by the school; non-admins only see
     # the personal basics (see web settings-access).
     school_managed: bool = False
+    #: School mode is on (true for the admin too), so the app shows school pages.
+    school_mode: bool = False
 
 
 class UserInfo(BaseModel):
@@ -939,6 +941,7 @@ async def auth_status(
         preset=preset,
         learning_policy=learning_policy,
         school_managed=bool(payload is not None and payload.role != "admin" and _school_mode()),
+        school_mode=bool(payload is not None and _school_mode()),
     )
 
 

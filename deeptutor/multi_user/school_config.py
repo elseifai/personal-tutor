@@ -92,6 +92,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "workspace_scopes": ["classroom", "calendar", "tasks"],
     },
     "student_profiles": {},
+    # teacher email -> classes they see on the teacher dashboard, e.g. ["7-A"].
+    # A teacher without an entry sees every class.
+    "teacher_classes": {},
     "dmit": {"endpoint": "", "api_key": ""},
     "school_mcp": {
         "url": "",
@@ -193,6 +196,17 @@ def load_school_settings() -> dict[str, Any]:
             if isinstance(profile, dict)
         }
         if isinstance(raw_profiles, dict)
+        else {}
+    )
+
+    raw_classes = settings.get("teacher_classes")
+    settings["teacher_classes"] = (
+        {
+            str(k).strip().lower(): [str(c).strip() for c in v if str(c).strip()]
+            for k, v in raw_classes.items()
+            if isinstance(v, list)
+        }
+        if isinstance(raw_classes, dict)
         else {}
     )
 

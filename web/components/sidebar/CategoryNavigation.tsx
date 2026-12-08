@@ -6,7 +6,17 @@ import { useId, useState, startTransition, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { m, useReducedMotion } from 'framer-motion'
-import { MessageCircle, Search, Columns3, PenLine } from 'lucide-react'
+import {
+  MessageCircle,
+  Search,
+  Columns3,
+  PenLine,
+  Sun,
+  Trophy,
+  ChartLine,
+  School,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   HomeShelfIcon,
   LearningShelfIcon,
@@ -57,9 +67,27 @@ export const CATEGORIES = [
   },
 ] as const
 
+/** School pages for this account's role; empty outside school mode. */
+export function schoolLinks(
+  role: string | null,
+  schoolMode: boolean
+): { href: string; label: string; icon: LucideIcon }[] {
+  if (!schoolMode) return []
+  if (role === 'student')
+    return [
+      { href: '/today', label: 'Today', icon: Sun },
+      { href: '/today/leaderboard', label: 'Class leaderboard', icon: Trophy },
+      { href: '/progress', label: 'My progress', icon: ChartLine },
+    ]
+  if (role === 'parent') return [{ href: '/progress', label: 'Child progress', icon: ChartLine }]
+  if (role === 'teacher' || role === 'admin')
+    return [{ href: '/my-classes', label: 'My classes', icon: School }]
+  return []
+}
+
 export function useCategoryNavigation() {
   const pathname = usePathname()
-  const { learningPolicy } = useAuthStatus()
+  const { learningPolicy, role, schoolMode } = useAuthStatus()
   const categories = CATEGORIES.filter(item =>
     navVisibleUnderPolicy(item.href, learningPolicy?.allowedSurfaces ?? null)
   )
@@ -81,6 +109,7 @@ export function useCategoryNavigation() {
       })
     },
     allowedSurfaces: learningPolicy?.allowedSurfaces ?? null,
+    school: schoolLinks(role, schoolMode),
   }
 }
 type Navigation = ReturnType<typeof useCategoryNavigation>
@@ -232,6 +261,18 @@ export function CategoryBody({
           {/* The tutor itself leads the shelf; the tools it works with follow. */}
           {navVisibleUnderPolicy('/chat', nav.allowedSurfaces) && (
             <OverviewRow href="/chat" label={t('navigation.chat')} icon={MessageCircle} />
+          )}
+          {nav.school.length > 0 && (
+            <Section title={t('School')}>
+              {nav.school.map(item => (
+                <NavigationRow
+                  key={item.href}
+                  href={item.href}
+                  label={t(item.label)}
+                  icon={item.icon}
+                />
+              ))}
+            </Section>
           )}
           <Section title={t('navigation.workspace')}>
             {[

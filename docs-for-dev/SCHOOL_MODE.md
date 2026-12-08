@@ -166,7 +166,18 @@ mastery, quiz accuracy, focus, topics studied) is saved to
 context. Then, with `clear_chats_each_year`, conversations last active before
 the new year are deleted. Learning paths and mastery are kept.
 
+## 10. Today page, rewards, leaderboard and teacher dashboard
+
+- **Students** land on `/today` after Google sign-in. It shows today's classes, homework due, the next test with its readiness, "pick up where you left off", today's limits, the performance strip (streak, minutes, practice accuracy, homework, test readiness, mastery), coins and badges, and the class leaderboard (`/today/leaderboard`).
+- **Points (coins)**: 1 for each question, 2 for each practice answer, 3 more for each correct answer, 5 for each active day, and 10 for each knowledge point mastered. Points are computed from stored data on request, so there is no ledger. The weekly leaderboard ranks this week's points, which reset each Monday in the school time zone, and so rewards effort rather than marks. Sundays never break a streak.
+- **Classes**: a student's class is their grade plus `section` from `student_profiles` (for example `7-A`). `student_profiles.<email>.name` sets the first name shown; otherwise it is taken from the email. The leaderboard shows first names only: the top 10 plus the student's own rank.
+- **Teachers** land on `/my-classes`. It has a table for each class (minutes, active days, questions, practice accuracy, mastery, weakest subject, homework, focus) and a "needs attention" list for: no activity, often off-topic, low accuracy, homework behind, a test soon without being ready, or a wellbeing concern raised. `teacher_classes` in `school.json` (`{"teacher@school": ["7-A"]}`) limits a teacher to certain classes; a teacher without an entry sees all classes. A teacher or the admin can switch the leaderboard off for a class (stored in `data/system/school/class_settings.json`).
+
+Endpoints: `GET /api/school/me/home`, `GET /api/school/me/leaderboard`,
+`GET /api/school/teacher/classes`, `GET /api/school/teacher/classes/{class}`,
+`PUT /api/school/teacher/classes/{class}/leaderboard`.
+
 Code: `deeptutor/multi_user/` (`school_config.py`, `google_identity.py`,
 `school_guardrails.py`, `dmit_profile.py`, `school_day.py`, `school_voice.py`,
 `school_dashboard.py`, `school_student.py`, `school_limits.py`,
-`school_year.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).
+`school_year.py`, `school_progress.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).
