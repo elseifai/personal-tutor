@@ -7,12 +7,14 @@ import {
   answerDoubt,
   askTeacher,
   closeDoubt,
+  classLabel,
   fetchMyDoubts,
   fetchTeacherDoubts,
   replyToTeacher,
   resolveMyDoubt,
   type Doubt,
   type DoubtStatus,
+  type SchoolNames,
 } from "@/lib/school-api";
 
 import { Card, Empty } from "./ui";
@@ -41,10 +43,12 @@ function StatusBadge({ status, teacher }: { status: DoubtStatus; teacher?: boole
 function Thread({
   doubt,
   teacher,
+  schools,
   onChange,
 }: {
   doubt: Doubt;
   teacher: boolean;
+  schools?: SchoolNames;
   onChange: (next: Doubt) => void;
 }) {
   const { t } = useTranslation();
@@ -70,7 +74,7 @@ function Thread({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs text-[var(--muted-foreground)]">
           {doubt.subject}
-          {teacher && ` · ${doubt.student_name} · ${doubt.class}`} ·{" "}
+          {teacher && ` · ${doubt.student_name} · ${classLabel(doubt.class, schools)}`} ·{" "}
           {new Date(doubt.created_at * 1000).toLocaleString()}
         </div>
         <StatusBadge status={doubt.status} teacher={teacher} />
@@ -230,6 +234,7 @@ export function TeacherDoubts() {
   const [data, setData] = useState<{
     doubts: Doubt[];
     counts: Record<DoubtStatus, number>;
+    schools?: SchoolNames;
   } | null>(null);
   const [error, setError] = useState(false);
 
@@ -277,7 +282,13 @@ export function TeacherDoubts() {
       {data && data.doubts.length === 0 && <Empty>{t("Nothing here. Well done!")}</Empty>}
       <div className="space-y-3">
         {data?.doubts.map((doubt) => (
-          <Thread key={doubt.id} doubt={doubt} teacher onChange={replace} />
+          <Thread
+            key={doubt.id}
+            doubt={doubt}
+            teacher
+            schools={data.schools}
+            onChange={replace}
+          />
         ))}
       </div>
     </div>

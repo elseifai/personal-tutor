@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { fetchLeaderboard, type Leaderboard } from "@/lib/school-api";
+import { classLabel, fetchLeaderboard, type Leaderboard } from "@/lib/school-api";
 
 import LeaderboardList from "./LeaderboardList";
 import { Card } from "./ui";
@@ -29,7 +29,7 @@ export default function ClassLeaderboard() {
       {error && <p className="text-sm text-red-500">{t("Could not load the leaderboard.")}</p>}
       {!error && !board && <div aria-busy="true">{t("Loading...")}</div>}
       {board && (
-        <Card title={`${t("Class")} ${board.class} · ${t("This week")}`}>
+        <Card title={`${t("Class")} ${classLabel(board.class)} · ${t("This week")}`}>
           <LeaderboardList board={board} />
         </Card>
       )}

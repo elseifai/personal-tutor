@@ -175,7 +175,7 @@ export interface ClassView {
 export const fetchStudentHome = () => getJson<StudentHome>("/api/school/me/home");
 export const fetchLeaderboard = () => getJson<Leaderboard>("/api/school/me/leaderboard");
 export const fetchClasses = () =>
-  getJson<{ classes: ClassSummary[] }>("/api/school/teacher/classes");
+  getJson<{ classes: ClassSummary[]; schools?: SchoolNames }>("/api/school/teacher/classes");
 export const fetchClassView = (classId: string, days: 7 | 30) =>
   getJson<ClassView>(
     `/api/school/teacher/classes/${encodeURIComponent(classId)}?days=${days}`,
@@ -277,7 +277,9 @@ const curriculumPath = (classId: string, subject: string) =>
   `/api/school/teacher/curriculum/${encodeURIComponent(classId)}/${encodeURIComponent(subject)}`;
 
 export const fetchCurriculumList = () =>
-  getJson<{ classes: string[]; curricula: CurriculumSummary[] }>("/api/school/teacher/curriculum");
+  getJson<{ classes: string[]; curricula: CurriculumSummary[]; schools?: SchoolNames }>(
+    "/api/school/teacher/curriculum",
+  );
 export const fetchCurriculum = (classId: string, subject: string) =>
   getJson<Curriculum>(curriculumPath(classId, subject));
 export const saveCurriculum = (curriculum: Curriculum) =>
@@ -387,10 +389,27 @@ export const replyToTeacher = (id: string, text: string) =>
 export const resolveMyDoubt = (id: string) =>
   sendJson<Doubt>(`/api/school/me/doubts/${encodeURIComponent(id)}/resolve`, "POST");
 export const fetchTeacherDoubts = (status: DoubtStatus | "") =>
-  getJson<{ doubts: Doubt[]; counts: Record<DoubtStatus, number> }>(
+  getJson<{ doubts: Doubt[]; counts: Record<DoubtStatus, number>; schools?: SchoolNames }>(
     `/api/school/teacher/doubts${status ? `?status=${status}` : ""}`,
   );
 export const answerDoubt = (id: string, text: string) =>
   sendJson<Doubt>(`/api/school/teacher/doubts/${encodeURIComponent(id)}/reply`, "POST", { text });
 export const closeDoubt = (id: string) =>
   sendJson<Doubt>(`/api/school/teacher/doubts/${encodeURIComponent(id)}/resolve`, "POST");
+
+// ----------------------------------------------------------- multi-school
+
+/** School id -> display name, sent with teacher lists. */
+export type SchoolNames = Record<string, string>;
+
+/**
+ * A class key is "7-A", or "dps-north:7-A" when one install serves several
+ * schools. Show the school name only when the viewer may see several schools.
+ */
+export function classLabel(key: string, schools?: SchoolNames): string {
+  const at = key.indexOf(":");
+  if (at < 0) return key;
+  const local = key.slice(at + 1);
+  const school = schools?.[key.slice(0, at)];
+  return school && Object.keys(schools ?? {}).length > 1 ? `${school} · ${local}` : local;
+}

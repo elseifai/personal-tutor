@@ -173,6 +173,7 @@ async def list_classes(payload: Any = Depends(require_auth)) -> dict[str, Any]:
     from deeptutor.multi_user.school_progress import (
         class_key,
         leaderboard_enabled,
+        school_names,
         school_students,
     )
 
@@ -191,7 +192,8 @@ async def list_classes(payload: Any = Depends(require_auth)) -> dict[str, Any]:
                 "leaderboard_enabled": leaderboard_enabled(key, settings),
             }
             for key in classes
-        ]
+        ],
+        "schools": school_names(settings),
     }
 
 
@@ -317,6 +319,7 @@ def _staff(payload: Any) -> tuple[str, list[str]]:
 @router.get("/teacher/curriculum")
 async def list_curriculum(payload: Any = Depends(require_auth)) -> dict[str, Any]:
     from deeptutor.multi_user.school_curriculum import list_curricula
+    from deeptutor.multi_user.school_progress import school_names
 
     _require_enabled()
     _name, classes = _staff(payload)
@@ -334,6 +337,7 @@ async def list_curriculum(payload: Any = Depends(require_auth)) -> dict[str, Any
             }
             for c in list_curricula(classes)
         ],
+        "schools": school_names(load_school_settings()),
     }
 
 
@@ -533,7 +537,13 @@ async def teacher_doubts(
 
     _require_enabled()
     _name, classes = _staff(payload)
-    return {"doubts": for_classes(classes, status_filter or None), "counts": counts(classes)}
+    from deeptutor.multi_user.school_progress import school_names
+
+    return {
+        "doubts": for_classes(classes, status_filter or None),
+        "counts": counts(classes),
+        "schools": school_names(load_school_settings()),
+    }
 
 
 @router.post("/teacher/doubts/{doubt_id}/reply")

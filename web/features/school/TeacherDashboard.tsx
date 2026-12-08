@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  classLabel,
   fetchClasses,
   fetchClassView,
   setClassLeaderboard,
   type ClassSummary,
   type ClassView,
+  type SchoolNames,
 } from "@/lib/school-api";
 
 import { Card, Empty, Tile, percent } from "./ui";
@@ -76,6 +78,7 @@ export default function TeacherDashboard() {
   const [days, setDays] = useState<7 | 30>(7);
   const [view, setView] = useState<ClassView | null>(null);
   const [error, setError] = useState(false);
+  const [schools, setSchools] = useState<SchoolNames | undefined>();
 
   useEffect(() => {
     let live = true;
@@ -83,6 +86,7 @@ export default function TeacherDashboard() {
       .then((result) => {
         if (!live) return;
         setClasses(result.classes);
+        setSchools(result.schools);
         setSelected((current) => current ?? result.classes[0]?.class ?? null);
       })
       .catch(() => live && setError(true));
@@ -131,7 +135,7 @@ export default function TeacherDashboard() {
             >
               {classes.map((item) => (
                 <option key={item.class} value={item.class}>
-                  {item.class} ({item.students})
+                  {classLabel(item.class, schools)} ({item.students})
                 </option>
               ))}
             </select>
@@ -176,7 +180,7 @@ export default function TeacherDashboard() {
             <Tile label={t("Homework done")} value={percent(view.averages.homework_percent)} />
           </div>
           <Card
-            title={`${t("Class")} ${view.class}`}
+            title={`${t("Class")} ${classLabel(view.class, schools)}`}
             action={
               <label className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                 <input
