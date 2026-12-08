@@ -190,3 +190,22 @@ Code: `deeptutor/multi_user/` (`school_config.py`, `google_identity.py`,
 `school_guardrails.py`, `dmit_profile.py`, `school_day.py`, `school_voice.py`,
 `school_dashboard.py`, `school_student.py`, `school_limits.py`,
 `school_year.py`, `school_progress.py`, `school_curriculum.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).
+
+## 12. Ask my teacher (doubt queue)
+
+When the tutor's help is not enough, a student can raise a doubt for their
+subject teacher from **Ask my teacher** (`/ask-teacher`). The tutor also
+suggests it when a student stays stuck.
+
+* Each doubt has a subject, the question and (optionally) what the student has
+  tried. It is stored as one file under `data/system/school/doubts/`.
+* Status: `waiting` (for the teacher) → `replied` → `resolved`. A student reply
+  puts it back to `waiting`. A student can have at most 20 open doubts.
+* Teachers see doubts from their classes (`teacher_classes`) at
+  **Student doubts** (`/my-classes/doubts`), filter by status, answer, and close.
+  The name students see comes from `staff_names` (email → display name), else
+  "Teacher".
+* The student's Today page shows how many doubts are waiting or answered.
+
+API: `GET|POST /api/school/me/doubts`, `POST /api/school/me/doubts/{id}/reply|resolve`,
+`GET /api/school/teacher/doubts?status=`, `POST /api/school/teacher/doubts/{id}/reply|resolve`.

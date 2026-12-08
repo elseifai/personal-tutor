@@ -127,6 +127,7 @@ export interface StudentHome {
     badges: Badge[];
   };
   leaderboard: Leaderboard;
+  doubts?: { waiting: number; replied: number };
 }
 
 export interface ClassSummary {
@@ -359,3 +360,37 @@ export const answerQuestion = (questionId: string, choice: number) =>
     "POST",
     { choice },
   );
+
+// --------------------------------------------------------- ask my teacher
+
+export type DoubtStatus = "waiting" | "replied" | "resolved";
+
+export interface Doubt {
+  id: string;
+  student_name: string;
+  student_email?: string;
+  class: string;
+  subject: string;
+  question: string;
+  tried: string;
+  status: DoubtStatus;
+  created_at: number;
+  updated_at: number;
+  messages: Array<{ author: "teacher" | "student"; name: string; text: string; at: number }>;
+}
+
+export const fetchMyDoubts = () => getJson<{ doubts: Doubt[] }>("/api/school/me/doubts");
+export const askTeacher = (subject: string, question: string, tried: string) =>
+  sendJson<Doubt>("/api/school/me/doubts", "POST", { subject, question, tried });
+export const replyToTeacher = (id: string, text: string) =>
+  sendJson<Doubt>(`/api/school/me/doubts/${encodeURIComponent(id)}/reply`, "POST", { text });
+export const resolveMyDoubt = (id: string) =>
+  sendJson<Doubt>(`/api/school/me/doubts/${encodeURIComponent(id)}/resolve`, "POST");
+export const fetchTeacherDoubts = (status: DoubtStatus | "") =>
+  getJson<{ doubts: Doubt[]; counts: Record<DoubtStatus, number> }>(
+    `/api/school/teacher/doubts${status ? `?status=${status}` : ""}`,
+  );
+export const answerDoubt = (id: string, text: string) =>
+  sendJson<Doubt>(`/api/school/teacher/doubts/${encodeURIComponent(id)}/reply`, "POST", { text });
+export const closeDoubt = (id: string) =>
+  sendJson<Doubt>(`/api/school/teacher/doubts/${encodeURIComponent(id)}/resolve`, "POST");

@@ -21,6 +21,10 @@
 * ``GET|PUT /teacher/curriculum/{class}/{subject}``  read or save one curriculum
 * ``POST /teacher/curriculum/{class}/{subject}/draft``    AI draft (saved unpublished)
 * ``POST /teacher/curriculum/{class}/{subject}/publish``  publish or unpublish
+* ``GET|POST /me/doubts``                   Ask my teacher: list or raise a doubt
+* ``POST /me/doubts/{id}/reply|resolve``    reply to the teacher, or mark resolved
+* ``GET  /teacher/doubts``                  doubts from the teacher's classes
+* ``POST /teacher/doubts/{id}/reply|resolve``  answer a doubt, or close it
 * ``GET  /students/{user_id}/dmit``         stored DMIT profile and guidance (admin, teacher)
 * ``PUT  /students/{user_id}/dmit``         upload or replace a DMIT report (admin)
 """
@@ -426,6 +430,141 @@ async def publish(
         return set_published(class_id, subject, body.get("published", True) is not False, by=name)
     except CurriculumError as exc:
         raise _curriculum_http(exc) from exc
+
+
+# ---------------------------------------------------------- ask my teacher
+
+
+def _doubt_http(exc: Exception) -> HTTPException:
+    from deeptutor.multi_user.school_doubts import DoubtError
+
+    if isinstance(exc, LookupError):
+        return HTTPException(status_code=404, detail="Doubt not found.")
+    if isinstance(exc, DoubtError):
+        return HTTPException(status_code=422, detail=str(exc))
+    raise exc
+
+
+def _my_doubt(doubt_id: str, user_id: str) -> None:
+    from deeptutor.multi_user.school_doubts import load_doubt
+
+    try:
+        doubt = load_doubt(doubt_id)
+    except LookupError as exc:
+        raise _doubt_http(exc) from exc
+    if doubt["student_id"] != user_id:
+        raise HTTPException(status_code=404, detail="Doubt not found.")
+
+
+@router.get("/me/doubts")
+async def my_doubts(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import for_student
+
+    user_id, _key, _record, _settings = _student_class(payload)
+    return {"doubts": for_student(user_id)}
+
+
+@router.post("/me/doubts")
+async def ask_teacher(
+    body: dict[str, Any] = Body(...), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import DoubtError, raise_doubt
+    from deeptutor.multi_user.school_progress import first_name
+
+    user_id, key, _record, settings = _student_class(payload)
+    username, _r = _student(user_id)
+    try:
+        return raise_doubt(
+            student_id=user_id,
+            student_email=username,
+            student_name=first_name(username, settings),
+            class_key=key,
+            subject=body.get("subject"),
+            question=body.get("question"),
+            tried=body.get("tried") or "",
+        )
+    except DoubtError as exc:
+        raise _doubt_http(exc) from exc
+
+
+@router.post("/me/doubts/{doubt_id}/reply")
+async def reply_to_teacher(
+    doubt_id: str, body: dict[str, Any] = Body(...), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import DoubtError, student_reply
+    from deeptutor.multi_user.school_progress import first_name
+
+    user_id, _key, _record, settings = _student_class(payload)
+    _my_doubt(doubt_id, user_id)
+    username, _r = _student(user_id)
+    try:
+        return student_reply(
+            doubt_id, student_name=first_name(username, settings), text=body.get("text")
+        )
+    except (LookupError, DoubtError) as exc:
+        raise _doubt_http(exc) from exc
+
+
+@router.post("/me/doubts/{doubt_id}/resolve")
+async def resolve_my_doubt(doubt_id: str, payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import resolve
+
+    user_id, _key, _record, _settings = _student_class(payload)
+    _my_doubt(doubt_id, user_id)
+    return resolve(doubt_id)
+
+
+def _teacher_doubt(doubt_id: str, classes: list[str]) -> None:
+    from deeptutor.multi_user.school_doubts import load_doubt
+
+    try:
+        doubt = load_doubt(doubt_id)
+    except LookupError as exc:
+        raise _doubt_http(exc) from exc
+    if doubt["class"] not in classes:
+        raise HTTPException(status_code=404, detail="Doubt not found.")
+
+
+@router.get("/teacher/doubts")
+async def teacher_doubts(
+    status_filter: str = Query(default="", alias="status"), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import counts, for_classes
+
+    _require_enabled()
+    _name, classes = _staff(payload)
+    return {"doubts": for_classes(classes, status_filter or None), "counts": counts(classes)}
+
+
+@router.post("/teacher/doubts/{doubt_id}/reply")
+async def answer_doubt(
+    doubt_id: str, body: dict[str, Any] = Body(...), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import DoubtError, teacher_reply
+
+    _require_enabled()
+    name, classes = _staff(payload)
+    _teacher_doubt(doubt_id, classes)
+    try:
+        return teacher_reply(doubt_id, teacher_name=_teacher_name(name), text=body.get("text"))
+    except (LookupError, DoubtError) as exc:
+        raise _doubt_http(exc) from exc
+
+
+@router.post("/teacher/doubts/{doubt_id}/resolve")
+async def close_doubt(doubt_id: str, payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_doubts import resolve
+
+    _require_enabled()
+    _name, classes = _staff(payload)
+    _teacher_doubt(doubt_id, classes)
+    return resolve(doubt_id)
+
+
+def _teacher_name(username: str) -> str:
+    """How a teacher's reply is signed: their configured name, else 'Teacher'."""
+    staff = load_school_settings().get("staff_names", {})
+    return str(staff.get(username.lower()) or "Teacher")
 
 
 @router.get("/students/{student_id}/dmit")

@@ -216,6 +216,14 @@ _WEB_SEARCH_RULE = (
 )
 
 
+_ASK_TEACHER_RULE = (
+    "If the student is still confused after a few tries, or asks something only "
+    "their teacher can settle (marking schemes, what is in the test, class "
+    'rules), suggest they use "Ask my teacher" in the app to send the doubt '
+    "to their subject teacher."
+)
+
+
 def _language_rule(language: str) -> str:
     if language.strip().lower() in {"english", "english (uk)", "uk english", "british english"}:
         return (
@@ -236,6 +244,7 @@ def _default_rules(settings: dict[str, Any]) -> list[str]:
     ]
     if defaults.get("web_search", True):
         rules.append(_WEB_SEARCH_RULE)
+    rules.append(_ASK_TEACHER_RULE)
     return rules
 
 
@@ -338,7 +347,9 @@ def _curriculum_context(user_id: str, record: dict[str, Any], settings: dict[str
     try:
         account = get_user_by_id(user_id)
         username = account[0] if account else ""
-        return prompt_block(current_lessons(class_key(username, record, settings), user_id, settings))
+        return prompt_block(
+            current_lessons(class_key(username, record, settings), user_id, settings)
+        )
     except Exception:
         logger.exception("Could not read the student's curriculum")
         return ""

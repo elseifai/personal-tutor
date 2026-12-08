@@ -95,6 +95,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # teacher email -> classes they see on the teacher dashboard, e.g. ["7-A"].
     # A teacher without an entry sees every class.
     "teacher_classes": {},
+    # teacher email -> name shown on their replies, e.g. "Mrs Sharma".
+    "staff_names": {},
     "dmit": {"endpoint": "", "api_key": ""},
     "school_mcp": {
         "url": "",
@@ -207,6 +209,13 @@ def load_school_settings() -> dict[str, Any]:
             if isinstance(v, list)
         }
         if isinstance(raw_classes, dict)
+        else {}
+    )
+
+    raw_names = settings.get("staff_names")
+    settings["staff_names"] = (
+        {str(k).strip().lower(): str(v).strip()[:60] for k, v in raw_names.items()}
+        if isinstance(raw_names, dict)
         else {}
     )
 

@@ -429,6 +429,17 @@ async def student_home(
         },
         "rewards": reward,
         "leaderboard": board,
+        "doubts": _doubt_counts(user_id),
+    }
+
+
+def _doubt_counts(user_id: str) -> dict[str, int]:
+    from .school_doubts import for_student
+
+    doubts = for_student(user_id)
+    return {
+        "waiting": sum(1 for d in doubts if d["status"] == "waiting"),
+        "replied": sum(1 for d in doubts if d["status"] == "replied"),
     }
 
 
