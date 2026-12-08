@@ -408,3 +408,40 @@ def test_settings_surface_is_denied_to_school_accounts(mu_isolated_root, as_user
         with pytest.raises(PermissionError):
             assert_learning_surface(surface)
         assert_learning_surface("chat")
+
+
+def test_school_accounts_default_to_the_admins_active_model(mu_isolated_root, as_user, monkeypatch):
+    from deeptutor.multi_user import model_access
+    from deeptutor.multi_user.identity import save_user
+
+    catalog = {
+        "services": {
+            "llm": {
+                "active_profile_id": "p1",
+                "active_model_id": "m1",
+                "profiles": [
+                    {
+                        "id": "p1",
+                        "name": "School model",
+                        "binding": "openai",
+                        "models": [{"id": "m1", "name": "Default", "model": "x"}],
+                    }
+                ],
+            }
+        }
+    }
+    monkeypatch.setattr(model_access, "admin_catalog", lambda: catalog)
+    monkeypatch.setattr(
+        model_access, "resolve_profile_provider", lambda _c, _s, profile, _m: profile
+    )
+    save_user("admin", "$2b$12$x", role="admin")
+    kid = save_user("kid@s.in", "$2b$12$x", role="student", preset="learner")
+    with as_user(kid["id"], role="student"):
+        monkeypatch.setattr("deeptutor.multi_user.personal_models.personal_llm_rows", lambda: [])
+        assert model_access.redacted_model_access()["llm"] == []  # school mode off
+        _school()
+        rows = model_access.redacted_model_access()["llm"]
+        assert [(r["profile_id"], r["model_id"], r["available"]) for r in rows] == [
+            ("p1", "m1", True)
+        ]
+        assert model_access.has_capability_access("llm")
