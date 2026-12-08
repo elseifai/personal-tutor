@@ -12,6 +12,15 @@
 * ``GET  /teacher/classes``                 classes this teacher or admin can see
 * ``GET  /teacher/classes/{class}``         each student's week and who needs attention
 * ``PUT  /teacher/classes/{class}/leaderboard``  switch the class leaderboard on or off
+* ``GET  /me/curriculum``                   published subjects for the student's class
+* ``GET  /me/curriculum/lessons/{id}``      one unlocked lesson: notes, objectives, practice
+* ``POST /me/curriculum/lessons/{id}/done`` mark a lesson finished
+* ``GET  /me/curriculum/tests/{chapter}``   a chapter test, once every lesson is done
+* ``POST /me/curriculum/questions/{id}/answer``  answer a practice or test question
+* ``GET  /teacher/curriculum``              curricula for the teacher's classes
+* ``GET|PUT /teacher/curriculum/{class}/{subject}``  read or save one curriculum
+* ``POST /teacher/curriculum/{class}/{subject}/draft``    AI draft (saved unpublished)
+* ``POST /teacher/curriculum/{class}/{subject}/publish``  publish or unpublish
 * ``GET  /students/{user_id}/dmit``         stored DMIT profile and guidance (admin, teacher)
 * ``PUT  /students/{user_id}/dmit``         upload or replace a DMIT report (admin)
 """
@@ -210,6 +219,213 @@ async def put_class_leaderboard(
         raise HTTPException(status_code=422, detail='Send {"enabled": true or false}.')
     set_leaderboard_enabled(class_id, enabled)
     return {"class": class_id, "leaderboard_enabled": enabled}
+
+
+# ------------------------------------------------------------- curriculum
+
+
+def _student_class(payload: Any) -> tuple[str, str, dict[str, Any], dict[str, Any]]:
+    from deeptutor.multi_user.school_progress import class_key
+
+    _require_enabled()
+    user_id, _role = _caller(payload)
+    username, record = _student(user_id)
+    settings = load_school_settings()
+    return user_id, class_key(username, record, settings), record, settings
+
+
+def _curriculum_http(exc: Exception) -> HTTPException:
+    from deeptutor.multi_user.school_curriculum import CurriculumError
+
+    if isinstance(exc, LookupError):
+        return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, PermissionError):
+        return HTTPException(status_code=403, detail=str(exc))
+    if isinstance(exc, CurriculumError):
+        return HTTPException(status_code=422, detail=str(exc))
+    raise exc
+
+
+@router.get("/me/curriculum")
+async def my_curriculum(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import student_curricula
+
+    user_id, key, _record, settings = _student_class(payload)
+    return {"class": key, "subjects": student_curricula(key, user_id, settings)}
+
+
+@router.get("/me/curriculum/lessons/{lesson_id}")
+async def my_lesson(lesson_id: str, payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import student_lesson
+
+    user_id, key, _record, settings = _student_class(payload)
+    try:
+        return student_lesson(key, user_id, lesson_id, settings)
+    except (LookupError, PermissionError) as exc:
+        raise _curriculum_http(exc) from exc
+
+
+@router.post("/me/curriculum/lessons/{lesson_id}/done")
+async def finish_lesson(lesson_id: str, payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import mark_lesson_done
+
+    user_id, key, _record, settings = _student_class(payload)
+    try:
+        mark_lesson_done(key, user_id, lesson_id, settings)
+    except (LookupError, PermissionError) as exc:
+        raise _curriculum_http(exc) from exc
+    return {"lesson": lesson_id, "done": True}
+
+
+@router.get("/me/curriculum/tests/{chapter_id}")
+async def my_test(chapter_id: str, payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import student_test
+
+    user_id, key, _record, _settings = _student_class(payload)
+    try:
+        return student_test(key, user_id, chapter_id)
+    except (LookupError, PermissionError) as exc:
+        raise _curriculum_http(exc) from exc
+
+
+@router.post("/me/curriculum/questions/{question_id}/answer")
+async def answer(
+    question_id: str, body: dict[str, Any] = Body(...), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import CurriculumError, answer_question
+
+    user_id, key, _record, settings = _student_class(payload)
+    choice = body.get("choice")
+    if not isinstance(choice, int) or isinstance(choice, bool):
+        raise HTTPException(status_code=422, detail='Send {"choice": option number}.')
+    try:
+        return answer_question(key, user_id, question_id, choice, settings)
+    except (LookupError, PermissionError, CurriculumError) as exc:
+        raise _curriculum_http(exc) from exc
+
+
+def _staff(payload: Any) -> tuple[str, list[str]]:
+    user_id, _role = _caller(payload)
+    account = get_user_by_id(user_id)
+    return (account[0] if account else user_id), _staff_classes(payload)
+
+
+@router.get("/teacher/curriculum")
+async def list_curriculum(payload: Any = Depends(require_auth)) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import list_curricula
+
+    _require_enabled()
+    _name, classes = _staff(payload)
+    return {
+        "classes": classes,
+        "curricula": [
+            {
+                "class": c["class"],
+                "subject": c["subject"],
+                "board": c["board"],
+                "status": c["status"],
+                "chapters": len(c["chapters"]),
+                "lessons": sum(len(ch["lessons"]) for ch in c["chapters"]),
+                "updated_at": c.get("updated_at"),
+            }
+            for c in list_curricula(classes)
+        ],
+    }
+
+
+def _own_class(class_id: str, classes: list[str]) -> None:
+    if class_id not in classes:
+        raise HTTPException(status_code=404, detail="Class not found.")
+
+
+@router.get("/teacher/curriculum/{class_id}/{subject}")
+async def get_curriculum(
+    class_id: str, subject: str, payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import CurriculumError, load_curriculum
+
+    _require_enabled()
+    _name, classes = _staff(payload)
+    _own_class(class_id, classes)
+    try:
+        curriculum = load_curriculum(class_id, subject)
+    except CurriculumError as exc:
+        raise _curriculum_http(exc) from exc
+    if curriculum is None:
+        raise HTTPException(status_code=404, detail="No curriculum for this class and subject yet.")
+    return curriculum
+
+
+@router.put("/teacher/curriculum/{class_id}/{subject}")
+async def put_curriculum(
+    class_id: str,
+    subject: str,
+    body: dict[str, Any] = Body(...),
+    payload: Any = Depends(require_auth),
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import CurriculumError, save_curriculum
+
+    _require_enabled()
+    name, classes = _staff(payload)
+    _own_class(class_id, classes)
+    try:
+        return save_curriculum({**body, "class": class_id, "subject": subject}, by=name)
+    except CurriculumError as exc:
+        raise _curriculum_http(exc) from exc
+
+
+@router.post("/teacher/curriculum/{class_id}/{subject}/draft")
+async def draft(
+    class_id: str,
+    subject: str,
+    body: dict[str, Any] = Body(default={}),
+    payload: Any = Depends(require_auth),
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import CurriculumError, draft_curriculum
+
+    _require_enabled()
+    name, classes = _staff(payload)
+    _own_class(class_id, classes)
+
+    def number(key: str, default: int) -> int:
+        try:
+            return int(body.get(key, default))
+        except (TypeError, ValueError):
+            return default
+
+    try:
+        return await draft_curriculum(
+            class_key=class_id,
+            subject=subject,
+            board=str(body.get("board") or "CBSE"),
+            grade=str(body.get("grade") or class_id.split("-")[0].split(":")[-1]),
+            chapters=number("chapters", 6),
+            lessons=number("lessons_per_chapter", 4),
+            notes=str(body.get("notes") or "")[:2000],
+            start_date=str(body.get("start_date") or ""),
+            lessons_per_week=number("lessons_per_week", 3),
+            by=name,
+        )
+    except CurriculumError as exc:
+        raise _curriculum_http(exc) from exc
+
+
+@router.post("/teacher/curriculum/{class_id}/{subject}/publish")
+async def publish(
+    class_id: str,
+    subject: str,
+    body: dict[str, Any] = Body(default={}),
+    payload: Any = Depends(require_auth),
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_curriculum import CurriculumError, set_published
+
+    _require_enabled()
+    name, classes = _staff(payload)
+    _own_class(class_id, classes)
+    try:
+        return set_published(class_id, subject, body.get("published", True) is not False, by=name)
+    except CurriculumError as exc:
+        raise _curriculum_http(exc) from exc
 
 
 @router.get("/students/{student_id}/dmit")

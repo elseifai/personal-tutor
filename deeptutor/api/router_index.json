@@ -1,5 +1,5 @@
 {
-  "fingerprint": "515fb04fd2f4d1d2753958969a1301e0555a5cb11e275a7b8dbcc48527724f8a",
+  "fingerprint": "fe82a57cb31443a4b16980bf76cfe589801613d6f6c9fe0cd6473caf166c14a5",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -366,6 +366,86 @@
         "kind": "http",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "path": "/me/curriculum",
+        "name": "my_curriculum",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/curriculum/lessons/{lesson_id}",
+        "name": "my_lesson",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/curriculum/lessons/{lesson_id}/done",
+        "name": "finish_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/me/curriculum/tests/{chapter_id}",
+        "name": "my_test",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/curriculum/questions/{question_id}/answer",
+        "name": "answer",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/teacher/curriculum",
+        "name": "list_curriculum",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/teacher/curriculum/{class_id}/{subject}",
+        "name": "get_curriculum",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/teacher/curriculum/{class_id}/{subject}",
+        "name": "put_curriculum",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/teacher/curriculum/{class_id}/{subject}/draft",
+        "name": "draft",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/teacher/curriculum/{class_id}/{subject}/publish",
+        "name": "publish",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       },
       {

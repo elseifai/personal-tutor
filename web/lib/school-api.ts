@@ -191,3 +191,171 @@ export async function setClassLeaderboard(classId: string, enabled: boolean): Pr
   );
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
+
+// ------------------------------------------------------------- curriculum
+
+async function sendJson<T>(path: string, method: string, body?: unknown): Promise<T> {
+  const res = await apiFetch(apiUrl(path), {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const data = (await res.json()) as { detail?: unknown };
+      if (typeof data.detail === "string") detail = data.detail;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as T;
+}
+
+export type QuestionLevel = "easy" | "medium" | "hard";
+
+export interface CurriculumQuestion {
+  id?: string;
+  level: QuestionLevel;
+  question: string;
+  options: string[];
+  answer_index: number;
+  explanation: string;
+}
+
+export interface CurriculumLesson {
+  id?: string;
+  title: string;
+  date: string;
+  objectives: string[];
+  notes: string;
+  practice: CurriculumQuestion[];
+}
+
+export interface CurriculumChapter {
+  id?: string;
+  title: string;
+  summary: string;
+  lessons: CurriculumLesson[];
+  test: CurriculumQuestion[];
+}
+
+export interface Curriculum {
+  class: string;
+  subject: string;
+  board: string;
+  grade: string;
+  status: "draft" | "published";
+  chapters: CurriculumChapter[];
+  updated_at?: number | null;
+  updated_by?: string;
+}
+
+export interface CurriculumSummary {
+  class: string;
+  subject: string;
+  board: string;
+  status: "draft" | "published";
+  chapters: number;
+  lessons: number;
+  updated_at?: number | null;
+}
+
+export interface DraftRequest {
+  board: string;
+  grade?: string;
+  chapters: number;
+  lessons_per_chapter: number;
+  lessons_per_week: number;
+  start_date: string;
+  notes: string;
+}
+
+const curriculumPath = (classId: string, subject: string) =>
+  `/api/school/teacher/curriculum/${encodeURIComponent(classId)}/${encodeURIComponent(subject)}`;
+
+export const fetchCurriculumList = () =>
+  getJson<{ classes: string[]; curricula: CurriculumSummary[] }>("/api/school/teacher/curriculum");
+export const fetchCurriculum = (classId: string, subject: string) =>
+  getJson<Curriculum>(curriculumPath(classId, subject));
+export const saveCurriculum = (curriculum: Curriculum) =>
+  sendJson<Curriculum>(curriculumPath(curriculum.class, curriculum.subject), "PUT", curriculum);
+export const draftCurriculum = (classId: string, subject: string, request: DraftRequest) =>
+  sendJson<Curriculum>(`${curriculumPath(classId, subject)}/draft`, "POST", request);
+export const publishCurriculum = (classId: string, subject: string, published: boolean) =>
+  sendJson<Curriculum>(`${curriculumPath(classId, subject)}/publish`, "POST", { published });
+
+export interface StudentLessonSummary {
+  id: string;
+  title: string;
+  date: string;
+  unlocked: boolean;
+  done: boolean;
+  practice_total: number;
+  practice_answered: number;
+}
+
+export interface StudentChapter {
+  id: string;
+  title: string;
+  summary: string;
+  lessons: StudentLessonSummary[];
+  progress_percent: number;
+  test: { questions: number; unlocked: boolean; answered: number; score_percent: number | null };
+}
+
+export interface StudentSubject {
+  subject: string;
+  board: string;
+  chapters: StudentChapter[];
+  progress_percent: number;
+}
+
+export interface StudentQuestion {
+  id: string;
+  level: QuestionLevel;
+  question: string;
+  options: string[];
+  answered: boolean;
+  chosen?: number;
+  correct?: boolean;
+  answer_index?: number;
+  explanation?: string;
+}
+
+export interface StudentLesson {
+  subject: string;
+  chapter: { id: string; title: string };
+  id: string;
+  title: string;
+  date: string;
+  objectives: string[];
+  notes: string;
+  done: boolean;
+  practice: StudentQuestion[];
+}
+
+export interface StudentTest {
+  subject: string;
+  chapter: { id: string; title: string };
+  questions: StudentQuestion[];
+}
+
+export const fetchMyCurriculum = () =>
+  getJson<{ class: string; subjects: StudentSubject[] }>("/api/school/me/curriculum");
+export const fetchMyLesson = (lessonId: string) =>
+  getJson<StudentLesson>(`/api/school/me/curriculum/lessons/${encodeURIComponent(lessonId)}`);
+export const fetchMyTest = (chapterId: string) =>
+  getJson<StudentTest>(`/api/school/me/curriculum/tests/${encodeURIComponent(chapterId)}`);
+export const markLessonDone = (lessonId: string) =>
+  sendJson<{ done: boolean }>(
+    `/api/school/me/curriculum/lessons/${encodeURIComponent(lessonId)}/done`,
+    "POST",
+  );
+export const answerQuestion = (questionId: string, choice: number) =>
+  sendJson<StudentQuestion>(
+    `/api/school/me/curriculum/questions/${encodeURIComponent(questionId)}/answer`,
+    "POST",
+    { choice },
+  );

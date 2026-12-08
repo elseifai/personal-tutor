@@ -15,6 +15,7 @@ import {
   Trophy,
   ChartLine,
   School,
+  BookOpen,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -76,12 +77,16 @@ export function schoolLinks(
   if (role === 'student')
     return [
       { href: '/today', label: 'Today', icon: Sun },
+      { href: '/subjects', label: 'My subjects', icon: BookOpen },
       { href: '/today/leaderboard', label: 'Class leaderboard', icon: Trophy },
       { href: '/progress', label: 'My progress', icon: ChartLine },
     ]
   if (role === 'parent') return [{ href: '/progress', label: 'Child progress', icon: ChartLine }]
   if (role === 'teacher' || role === 'admin')
-    return [{ href: '/my-classes', label: 'My classes', icon: School }]
+    return [
+      { href: '/my-classes', label: 'My classes', icon: School },
+      { href: '/my-classes/curriculum', label: 'Class curriculum', icon: BookOpen },
+    ]
   return []
 }
 
