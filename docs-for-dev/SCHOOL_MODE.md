@@ -177,7 +177,16 @@ Endpoints: `GET /api/school/me/home`, `GET /api/school/me/leaderboard`,
 `GET /api/school/teacher/classes`, `GET /api/school/teacher/classes/{class}`,
 `PUT /api/school/teacher/classes/{class}/leaderboard`.
 
+## 11. Class curriculum designed by teachers
+
+Teachers open **Class curriculum** (`/my-classes/curriculum`) and pick a class and subject. They can choose **Draft with AI**, giving the board, the number of chapters and lessons, the first lesson date, lessons per week and optional notes. The AI drafts the chapters in teaching order. Each lesson gets objectives, notes, and easy, medium and hard practice questions, and each chapter gets a 5-question test. Lessons are dated on school days from the first date (Sundays are skipped). The draft is saved unpublished. The teacher then edits titles, dates, notes and questions, and chooses **Save and publish**. Teachers can also **Start empty**.
+
+Students open **My subjects** (`/subjects`). A lesson unlocks on its date in the school time zone. A student reads the notes, answers the practice questions (the first answer counts, and the answer key is only shown afterwards), and marks the lesson done. A chapter's test unlocks once every lesson in it is done. Curriculum answers earn points like any practice. The tutor is told which unlocked lessons the student hasn't finished, so it can link its help to them.
+
+Storage: `data/system/school/curriculum/<class>__<subject>.json` and
+`data/system/school/curriculum_progress/<user id>.json`.
+
 Code: `deeptutor/multi_user/` (`school_config.py`, `google_identity.py`,
 `school_guardrails.py`, `dmit_profile.py`, `school_day.py`, `school_voice.py`,
 `school_dashboard.py`, `school_student.py`, `school_limits.py`,
-`school_year.py`, `school_progress.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).
+`school_year.py`, `school_progress.py`, `school_curriculum.py`) and `deeptutor/api/routers/` (`google_auth.py`, `school.py`).

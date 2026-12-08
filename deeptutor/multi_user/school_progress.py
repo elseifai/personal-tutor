@@ -120,6 +120,9 @@ def activity(user_id: str) -> dict[str, Any]:
             if attempt.get("voided"):
                 continue
             answers.append((float(attempt.get("timestamp") or 0), bool(attempt.get("is_correct"))))
+    from .school_curriculum import curriculum_answers
+
+    answers.extend(curriculum_answers(user_id))
     return {
         "messages": sorted(messages),
         "answers": sorted(answers),

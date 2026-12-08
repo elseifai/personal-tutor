@@ -330,6 +330,20 @@ def is_student_account(record: dict[str, Any] | None) -> bool:
     )
 
 
+def _curriculum_context(user_id: str, record: dict[str, Any], settings: dict[str, Any]) -> str:
+    from .identity import get_user_by_id
+    from .school_curriculum import current_lessons, prompt_block
+    from .school_progress import class_key
+
+    try:
+        account = get_user_by_id(user_id)
+        username = account[0] if account else ""
+        return prompt_block(current_lessons(class_key(username, record, settings), user_id, settings))
+    except Exception:
+        logger.exception("Could not read the student's curriculum")
+        return ""
+
+
 def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str) -> tuple[str, str]:
     """Return ``(policy, notice)`` prompt text for this turn.
 
@@ -362,4 +376,7 @@ def guardrail_context(user_id: str, record: dict[str, Any] | None, message: str)
     pass_on = pass_on_context(user_id, record or {}, settings)
     if pass_on:
         policy = f"{policy}\n\n{pass_on}"
+    lessons = _curriculum_context(user_id, record or {}, settings)
+    if lessons:
+        policy = f"{policy}\n\n{lessons}"
     return policy, notice
