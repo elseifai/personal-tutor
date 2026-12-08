@@ -15,6 +15,7 @@ import {
 const admin = {
   resolved: true,
   hideAdminOnly: false,
+  schoolManaged: false,
   showLearnerOnly: false,
   showGuardianOnly: false,
 };
@@ -64,6 +65,7 @@ test("restricted pages stay hidden, including when searched or linked directly",
   const keys = visibleSettingsPages({
     ...admin,
     hideAdminOnly: true,
+    schoolManaged: false,
     showLearnerOnly: true,
   }).map(page => page.key);
   assert.ok(keys.includes("learner-profile"));

@@ -9,6 +9,8 @@ export interface SettingsAccess {
   showLearnerOnly: boolean;
   /** Ordinary standard/custom accounts may act as authorized guardians. */
   showGuardianOnly: boolean;
+  /** School mode: settings are managed by the school for every non-admin. */
+  schoolManaged: boolean;
 }
 
 export const PENDING_SETTINGS_ACCESS: SettingsAccess = {
@@ -16,6 +18,7 @@ export const PENDING_SETTINGS_ACCESS: SettingsAccess = {
   hideAdminOnly: true,
   showLearnerOnly: false,
   showGuardianOnly: false,
+  schoolManaged: false,
 };
 
 /** Convert the backend's account identity into the settings visibility model. */
@@ -37,5 +40,6 @@ export function settingsAccessFromAuthStatus(
     showGuardianOnly:
       ordinaryAuthenticatedUser &&
       (authStatus.preset === "standard" || authStatus.preset === "custom"),
+    schoolManaged: Boolean(authStatus.school_managed) && !authStatus.is_admin,
   };
 }

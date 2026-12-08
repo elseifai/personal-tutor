@@ -19,7 +19,7 @@ Example ``data/system/school.json``::
         "frontend_url": "http://127.0.0.1:3782/",
         "student_domains": ["students.example.edu.in"],
         "teacher_domains": ["example.edu.in"],
-        "allow_parent_accounts": true,
+        "default_role": "student",
         "role_overrides": {"principal@example.edu.in": "teacher"},
         "parent_links": {"parent@gmail.com": ["child@students.example.edu.in"]},
         "workspace_scopes": ["classroom", "calendar", "tasks"]
@@ -83,7 +83,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "frontend_url": DEFAULT_FRONTEND_URL,
         "student_domains": [],
         "teacher_domains": [],
-        "allow_parent_accounts": True,
+        "default_role": "student",
         "role_overrides": {},
         "parent_links": {},
         "workspace_scopes": ["classroom", "calendar", "tasks"],
@@ -150,7 +150,8 @@ def load_school_settings() -> dict[str, Any]:
     )
     google["student_domains"] = _lower_list(google.get("student_domains"))
     google["teacher_domains"] = _lower_list(google.get("teacher_domains"))
-    google["allow_parent_accounts"] = bool(google.get("allow_parent_accounts"))
+    role = str(google.get("default_role") or "student").strip().lower()
+    google["default_role"] = role if role in {"student", "parent", "none"} else "student"
     overrides = google.get("role_overrides")
     google["role_overrides"] = (
         {str(k).strip().lower(): str(v) for k, v in overrides.items()}
@@ -222,3 +223,29 @@ def requested_scopes(settings: dict[str, Any]) -> list[str]:
     for name in settings["google"]["workspace_scopes"]:
         scopes.extend(WORKSPACE_SCOPES[name])
     return scopes
+
+
+def school_mode_enabled() -> bool:
+    try:
+        return bool(load_school_settings()["enabled"])
+    except Exception:
+        logger.exception("Could not read school settings")
+        return False
+
+
+def school_managed_policy(user_id: str) -> dict[str, Any] | None:
+    """Default learning policy for non-admin accounts in school mode.
+
+    Students get theirs from their grant at sign-up; this covers every other
+    ordinary account (parents, teachers, accounts an admin created with a
+    password) so no one but the admin can change models, services, tools or
+    settings. Returns None outside school mode.
+    """
+    if not school_mode_enabled():
+        return None
+    from .google_identity import school_student_grant
+    from .identity import get_user_by_id
+
+    account = get_user_by_id(user_id)
+    username = account[0] if account else ""
+    return school_student_grant(user_id, username)["learning_policy"]

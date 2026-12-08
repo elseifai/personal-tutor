@@ -23,6 +23,12 @@ def learning_policy_for_user(user_id: str, *, is_admin: bool = False) -> dict[st
             from .grants import learner_grant
 
             policy = learner_grant(user_id).get("learning_policy")
+    if policy is None:
+        # School mode: every non-admin account is a school-managed account
+        # with the school's default learning policy; nobody self-configures.
+        from .school_config import school_managed_policy
+
+        policy = school_managed_policy(user_id)
     return deepcopy(policy) if isinstance(policy, dict) else None
 
 

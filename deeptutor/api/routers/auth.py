@@ -349,6 +349,9 @@ class AuthStatusResponse(BaseModel):
     avatar: str = ""
     preset: AccountPreset | None = None
     learning_policy: dict | None = None
+    # School mode: settings are managed by the school; non-admins only see
+    # the personal basics (see web settings-access).
+    school_managed: bool = False
 
 
 class UserInfo(BaseModel):
@@ -877,6 +880,12 @@ async def receive_codex_oauth_callback(
     )
 
 
+def _school_mode() -> bool:
+    from deeptutor.multi_user.school_config import school_mode_enabled
+
+    return school_mode_enabled()
+
+
 @router.get("/status", response_model=AuthStatusResponse)
 async def auth_status(
     authorization: str | None = Header(default=None, alias="Authorization"),
@@ -929,6 +938,7 @@ async def auth_status(
         avatar=avatar,
         preset=preset,
         learning_policy=learning_policy,
+        school_managed=bool(payload is not None and payload.role != "admin" and _school_mode()),
     )
 
 
@@ -1676,6 +1686,14 @@ async def put_current_learner_profile(
 ) -> dict:
     """Update only the authenticated learner's own profile."""
     _require_local_learner(current)
+    from deeptutor.multi_user.school_config import school_mode_enabled
+
+    if school_mode_enabled():
+        # The school's record (school.json student_profiles) is the source of truth.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your school manages your learning profile.",
+        )
     from deeptutor.multi_user.learner_profile import normalize_profile
 
     try:

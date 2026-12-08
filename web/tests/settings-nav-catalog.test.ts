@@ -21,6 +21,7 @@ const LOCALES = ["en", "zh", "de", "fr", "ja", "pl", "pt", "tr", "uk", "vi"];
 const ALL_ACCESS = {
   resolved: true,
   hideAdminOnly: false,
+  schoolManaged: false,
   showLearnerOnly: true,
   showGuardianOnly: true,
 };
