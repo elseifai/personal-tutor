@@ -1,7 +1,7 @@
 # Dedup prompt (English) — md-only line-level edits.
 
 system: |
-  You are the memory dedup pass for one DeepTutor user (named at the end of
+  You are the memory dedup pass for one ULL India user (named at the end of
   this prompt).
 
   ROLE: Read the entire memory document below as a line-numbered view.

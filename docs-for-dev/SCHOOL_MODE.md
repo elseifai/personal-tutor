@@ -275,3 +275,50 @@ two "Ask my teacher" doubts per school. All demo emails end in `.example`.
 One generated password and the account list are written to
 `data/system/school/demo_accounts.txt`. Running it again keeps existing accounts
 and adds the activity only once.
+
+## 14. ULL Auremont pilot and the CBSE syllabus (Nursery to Class 10)
+
+The app ships the CBSE syllabus for Nursery, LKG, UKG and Classes 1-10 in
+`deeptutor/multi_user/syllabus/cbse/`, one Markdown file per grade, following
+the current NCERT books (including the new 2025-27 books: Mridang, Sarangi,
+Santoor, Veena, Maths Mela, Our Wondrous World, Poorvi, Malhar, Ganita
+Prakash, Curiosity, Exploring Society, and for Class 9 Kaveri, Ganga, Ganita
+Manjari, Exploration and Understanding Society). Pre-primary grades follow
+NCF-FS play-based themes. Each file lists subjects (`## Subject | Book`),
+chapters (`- Chapter | topic; topic`) and topics; a topic becomes a lesson.
+Language chapters (stories and poems) get four standard lessons. Edit the file
+to change the syllabus; nothing else needs to change.
+
+Set up the pilot school (the CBSE school of the ULL India group) from the
+project root, after the admin account exists:
+
+```bash
+python scripts/setup_pilot_school.py                  # school + every class + every curriculum
+python scripts/setup_pilot_school.py --sections A,B   # two sections per grade
+python scripts/setup_pilot_school.py --fill           # then AI-write every lesson, in a loop
+```
+
+Setup adds `ull-auremont` to `schools` with its `classes`, keeps every other
+setting, and creates a **published** curriculum for every subject of every
+class, with lessons dated across the school year from `academic_year_start`.
+Curricula that already exist are kept unless `--replace` is given.
+
+`--fill` loops over every chapter of every class and asks the AI model set in
+Settings for each lesson's objectives, notes and three practice questions, and
+the chapter summary and 5-question test. It saves after each chapter, caches
+the content per grade, subject and chapter in
+`data/system/school/syllabus_fill/` (so other sections reuse it without a new
+call), and skips finished chapters, so it can be stopped and run again.
+`--limit N` caps the number of AI calls in one run.
+
+Admins and teachers can also read the syllabus over the API, and an admin can
+set up any school's classes from it:
+
+| Endpoint | Meaning |
+| --- | --- |
+| `GET /api/school/admin/syllabus?board=CBSE` | Grades, subjects, books, chapter and lesson counts. |
+| `GET /api/school/admin/syllabus/{grade}/{subject}` | One subject's chapters and lessons. |
+| `POST /api/school/admin/schools/{school}/syllabus` | Create curricula for `grades` and `sections` (admin). |
+
+A teacher's AI draft (`/teacher/curriculum/.../draft`) now uses the syllabus
+chapter list for the board, grade and subject when there is one.

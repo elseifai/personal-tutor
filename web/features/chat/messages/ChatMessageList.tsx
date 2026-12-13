@@ -843,7 +843,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   const body = msg.content;
 
   // Interleaved segments for the default chat surface: the message is laid
-  // out in the order it was written — what DeepTutor said it was about to do,
+  // out in the order it was written — what ULL India said it was about to do,
   // the work it then did, what it found, and so on down to the closing answer.
   // Only walked when this message will actually render through the default
   // branch (the research / quiz / animator / visualize branches have their own
@@ -993,8 +993,8 @@ export const AssistantMessage = memo(function AssistantMessage({
   return (
     <>
       {/* Activity block pinned to the TOP: the status header
-          ("DeepTutor Exploring… · 8s" → "DeepTutor responded. · 10s") with
-          the exploring trace nested beneath it — expanded while DeepTutor is
+          ("ULL India Exploring… · 8s" → "ULL India responded. · 10s") with
+          the exploring trace nested beneath it — expanded while ULL India is
           still working, collapsed once it settles into the final answer. */}
       <AssistantActivity
         events={events}

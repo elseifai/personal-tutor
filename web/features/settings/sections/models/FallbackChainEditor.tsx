@@ -133,7 +133,7 @@ export function FallbackChainEditor() {
           </div>
           <div className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
             {t(
-              "When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends.",
+              "When the active model fails before any output, ULL India tries these in order and returns to the primary once its cooldown ends.",
             )}
           </div>
           <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">

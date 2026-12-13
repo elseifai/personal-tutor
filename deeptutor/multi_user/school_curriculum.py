@@ -35,7 +35,7 @@ from . import paths
 logger = logging.getLogger(__name__)
 
 LEVELS = ("easy", "medium", "hard")
-MAX_CHAPTERS = 30
+MAX_CHAPTERS = 40
 MAX_LESSONS = 40
 MAX_QUESTIONS = 30
 MAX_TEXT = 20_000
@@ -232,6 +232,7 @@ def normalize_curriculum(raw: dict[str, Any]) -> dict[str, Any]:
         "subject": subject,
         "board": _text(raw.get("board"), 40),
         "grade": _text(raw.get("grade"), 20),
+        "book": _text(raw.get("book"), 120),
         "status": status if status in {"draft", "published"} else "draft",
         "chapters": chapters,
         "updated_at": raw.get("updated_at"),
@@ -251,9 +252,21 @@ _DRAFT_SYSTEM = (
 def _draft_prompt(
     *, board: str, grade: str, subject: str, chapters: int, lessons: int, notes: str
 ) -> str:
+    from .school_syllabus import find_subject
+
+    known = find_subject(board or "CBSE", grade, subject)
+    outline = ""
+    if known:
+        outline = (
+            f"Textbook: {known['book']}. Use these chapters, in this order, as the chapter "
+            "titles (pick the next ones in order if asked for fewer):\n"
+            + "\n".join(f"- {c['title']}" for c in known["chapters"])
+            + "\n"
+        )
     return (
         f"Board: {board or 'CBSE'}. Grade: {grade}. Subject: {subject}.\n"
-        f"Make {chapters} chapters, each with {lessons} lessons.\n"
+        + outline
+        + f"Make {chapters} chapters, each with {lessons} lessons.\n"
         + (f"Teacher's notes: {notes}\n" if notes else "")
         + "For each lesson give: title, 2-4 objectives, notes (a short, clear "
         "explanation a student can read in 5 minutes, using markdown), and 3 "

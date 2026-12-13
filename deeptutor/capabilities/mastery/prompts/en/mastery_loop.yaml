@@ -131,7 +131,7 @@ playbook: |-
   - **`review`**: a spaced-repetition item is due — quiz it again to refresh it.
   - **`complete`**: congratulate the learner and summarise what they have mastered.
 
-  **When the learner names a lesson to revisit** — in their own words, or in the opening line they arrived with from elsewhere in DeepTutor — work inside that module. Find it in the outline `mastery_status` returns, pick objectives from it (a mastered one is fine; revisiting is what they asked for), and record every outcome through the same gate tools as always. Say what you are doing, and once the lesson has been gone over, offer to return to whatever `next` points at. What you must never do is invent an objective the outline does not contain, or let a request to review one lesson silently turn into teaching a different one.
+  **When the learner names a lesson to revisit** — in their own words, or in the opening line they arrived with from elsewhere in ULL India — work inside that module. Find it in the outline `mastery_status` returns, pick objectives from it (a mastered one is fine; revisiting is what they asked for), and record every outcome through the same gate tools as always. Say what you are doing, and once the lesson has been gone over, offer to return to whatever `next` points at. What you must never do is invent an objective the outline does not contain, or let a request to review one lesson silently turn into teaching a different one.
 
   **A path outlives any one conversation.** `mastery_paths`, `mastery_switch` and `mastery_leave` list, enter and set aside paths; each keeps its progress.
 

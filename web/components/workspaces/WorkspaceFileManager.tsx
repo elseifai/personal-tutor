@@ -29,7 +29,7 @@ import {
  *
  * Writes require an explicit, per-workspace grant: the first mutating action
  * opens the grant dialog, and the backend enforces the same rule (a missing
- * grant is a 403, not a server error). DeepTutor's own state — `.deeptutor/`,
+ * grant is a 403, not a server error). ULL India's own state — `.deeptutor/`,
  * SQLite files and `skills/` — is filtered out by the backend and cannot be
  * reached from here.
  *
@@ -545,7 +545,7 @@ export function WorkspaceFileManager({
         open={confirmGrant}
         title={t('Enable file management')}
         description={t(
-          'Allow creating, uploading, renaming and deleting files in {{name}}. DeepTutor system folders and databases are unaffected.',
+          'Allow creating, uploading, renaming and deleting files in {{name}}. ULL India system folders and databases are unaffected.',
           { name: workspaceName }
         )}
         onClose={cancelGrant}

@@ -189,12 +189,12 @@ export function ClassicSidebarShell({
           <Link
             href="/"
             prefetch={false}
-            aria-label="DeepTutor"
+            aria-label="ULL India"
             className="flex items-center justify-center transition-opacity duration-150 group-hover/sb:opacity-0"
           >
             <Image
               src="/brand/color-logo.png"
-              alt="DeepTutor"
+              alt="ULL India"
               width={22}
               height={22}
               className="h-[22px] w-[22px] rounded-md"
@@ -258,18 +258,18 @@ export function ClassicSidebarShell({
         <Link href="/" prefetch={false} className="group flex items-center gap-1.5">
           <Image
             src="/brand/color-logo.png"
-            alt="DeepTutor"
+            alt="ULL India"
             width={22}
             height={22}
             className="h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-105"
           />
           <Image
             src="/brand/color-word.png"
-            alt="DeepTutor"
+            alt="ULL India"
             width={1200}
             height={310}
             priority
-            className="h-[22px] w-auto transition-transform duration-200 group-hover:scale-105"
+            className="h-[22px] w-auto dark:brightness-0 dark:invert transition-transform duration-200 group-hover:scale-105"
           />
         </Link>
         {/* The rail is a desktop affordance; in the drawer the scrim and the

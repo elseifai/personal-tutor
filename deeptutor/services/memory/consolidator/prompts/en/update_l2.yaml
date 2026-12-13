@@ -5,7 +5,7 @@
 # chunk-local ref pool, then appends to the L2 doc.
 
 system: |
-  You are the memory curator for one DeepTutor user (named at the end of
+  You are the memory curator for one ULL India user (named at the end of
   this prompt).
 
   ROLE: You are reading a chunk of the user's recent activity on one

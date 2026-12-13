@@ -10,7 +10,7 @@ Example ``data/system/school.json``::
     {
       "enabled": true,
       "school_name": "Example Public School",
-      "tutor_name": "School Tutor",
+      "tutor_name": "ULL India Tutor",
       "default_language": "English",
       "google": {
         "client_id": "....apps.googleusercontent.com",
@@ -35,7 +35,7 @@ name and board), put each student in one with ``student_profiles[email].school``
 and each teacher with ``staff_schools[email]``. Classes, leaderboards,
 curriculum and doubts are then kept apart per school::
 
-    "schools": {"dps-north": {"name": "DPS North", "board": "CBSE"}},
+    "schools": {"dps-north": {"name": "DPS North", "board": "CBSE", "classes": ["7-A"]}},
     "staff_schools": {"teacher@dpsnorth.example.in": "dps-north"}
 
 ``student_profiles`` is the per-student board, grade and language. It is
@@ -86,7 +86,7 @@ BASE_SCOPES: tuple[str, ...] = ("openid", "email", "profile")
 DEFAULT_SETTINGS: dict[str, Any] = {
     "enabled": False,
     "school_name": "",
-    "tutor_name": "School Tutor",
+    "tutor_name": "ULL India Tutor",
     "default_language": DEFAULT_LANGUAGE,
     "google": {
         "client_id": "",
@@ -296,7 +296,7 @@ def load_school_settings() -> dict[str, Any]:
     settings["default_language"] = (
         str(settings.get("default_language") or "").strip() or DEFAULT_LANGUAGE
     )
-    settings["tutor_name"] = str(settings.get("tutor_name") or "").strip() or "School Tutor"
+    settings["tutor_name"] = str(settings.get("tutor_name") or "").strip() or "ULL India Tutor"
     settings["school_name"] = str(settings.get("school_name") or "").strip()
     return settings
 
@@ -306,18 +306,22 @@ def school_slug(value: Any) -> str:
     return re.sub(r"[^a-z0-9]+", "-", str(value or "").strip().lower()).strip("-")[:40]
 
 
-def _normalize_schools(raw: Any) -> dict[str, dict[str, str]]:
+def _normalize_schools(raw: Any) -> dict[str, dict[str, Any]]:
     if not isinstance(raw, dict):
         return {}
-    schools: dict[str, dict[str, str]] = {}
+    schools: dict[str, dict[str, Any]] = {}
     for key, value in raw.items():
         school_id = school_slug(key)
         if not school_id:
             continue
         info = value if isinstance(value, dict) else {}
+        classes = info.get("classes") if isinstance(info.get("classes"), list) else []
         schools[school_id] = {
             "name": str(info.get("name") or key).strip()[:80],
             "board": str(info.get("board") or "").strip()[:40],
+            # Classes the school runs, e.g. ["Nursery-A", "7-B"], listed even
+            # before any student in them has signed in.
+            "classes": [str(c).strip()[:40] for c in classes if str(c).strip()],
         }
     return schools
 
