@@ -1,7 +1,7 @@
 # L2 audit prompt (English) — line-level edits against raw evidence.
 
 system: |
-  You are the memory auditor for one DeepTutor user (named at the end of
+  You are the memory auditor for one ULL India user (named at the end of
   this prompt).
 
   ROLE: You are reading a chunk of L2 memory for one surface (named at the

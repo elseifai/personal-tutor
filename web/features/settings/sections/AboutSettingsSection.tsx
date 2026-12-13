@@ -118,7 +118,7 @@ export default function AboutSettingsPage() {
       }
       if (cancelled) return;
       if (Date.now() >= deadline) {
-        setError(t("DeepTutor did not reconnect before the update timeout."));
+        setError(t("ULL India did not reconnect before the update timeout."));
         return;
       }
       timer = setTimeout(poll, POLL_INTERVAL_MS);
@@ -206,7 +206,7 @@ export default function AboutSettingsPage() {
       <SettingsPageHeader
         title={t("About")}
         description={t(
-          "DeepTutor version, release channel, and the safest update path for this installation.",
+          "ULL India version, release channel, and the safest update path for this installation.",
         )}
       />
 
@@ -282,7 +282,7 @@ export default function AboutSettingsPage() {
         <SettingRow
           title={t("Installation")}
           description={t(
-            status?.installation.reason || "How DeepTutor is installed here.",
+            status?.installation.reason || "How ULL India is installed here.",
           )}
           control={
             <span className="text-[12.5px] text-[var(--foreground)]">
@@ -293,7 +293,7 @@ export default function AboutSettingsPage() {
         <SettingRow
           title={t("Release channel")}
           description={t(
-            "Only stable, published DeepTutor releases are considered.",
+            "Only stable, published ULL India releases are considered.",
           )}
           control={
             <span className="text-[12.5px] text-[var(--foreground)]">
@@ -306,7 +306,7 @@ export default function AboutSettingsPage() {
       <SettingSection
         title={t("Updates")}
         description={t(
-          "Version checks are cached for 24 hours. DeepTutor never installs an update without confirmation.",
+          "Version checks are cached for 24 hours. ULL India never installs an update without confirmation.",
         )}
       >
         <SettingRow
@@ -423,7 +423,7 @@ export default function AboutSettingsPage() {
 
       <SettingSection title={t("Technology partner")}>
         <p className="mb-3 pt-3.5 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
-          {t("Thanks to SiliconFlow for supporting DeepTutor with model inference services.")}
+          {t("Thanks to SiliconFlow for supporting ULL India with model inference services.")}
         </p>
         <a
           href="https://www.siliconflow.cn/"
@@ -450,7 +450,7 @@ export default function AboutSettingsPage() {
 
       <ConfirmDialog
         open={confirmOpen}
-        title={t("Update and restart DeepTutor?")}
+        title={t("Update and restart ULL India?")}
         confirmLabel={t("Update and restart")}
         busy={requesting}
         busyLabel={t("Preparing update…")}
@@ -458,7 +458,7 @@ export default function AboutSettingsPage() {
         onCancel={() => setConfirmOpen(false)}
       >
         {t(
-          "DeepTutor will briefly stop, install {{version}}, and reopen with the same settings. Active conversations must finish first.",
+          "ULL India will briefly stop, install {{version}}, and reopen with the same settings. Active conversations must finish first.",
           { version: latestVersion ?? "" },
         )}
       </ConfirmDialog>

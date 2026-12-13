@@ -31,7 +31,7 @@ def test_school_ids_and_class_keys(mu_isolated_root):
         }
     )
     settings = load_school_settings()
-    assert settings["schools"] == {"green-field": {"name": "Greenfield", "board": "CBSE"}}
+    assert settings["schools"] == {"green-field": {"name": "Greenfield", "board": "CBSE", "classes": []}}
     assert settings["staff_schools"] == {"t@x.in": "green-field"}
     assert student_school("A@x.in", settings) == "green-field"
     assert class_key("a@x.in", {}, settings) == "green-field:7-A"

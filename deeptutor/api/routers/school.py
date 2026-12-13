@@ -27,6 +27,11 @@
 * ``POST /teacher/doubts/{id}/reply|resolve``  answer a doubt, or close it
 * ``GET  /students/{user_id}/dmit``         stored DMIT profile and guidance (admin, teacher)
 * ``PUT  /students/{user_id}/dmit``         upload or replace a DMIT report (admin)
+* ``GET  /admin/syllabus``                  board syllabus shipped with the app: grades,
+                                             subjects, chapter and lesson counts (staff)
+* ``GET  /admin/syllabus/{grade}/{subject}``  one subject's chapters and topics (staff)
+* ``POST /admin/schools/{school}/syllabus`` create every class's curricula from the
+                                             board syllabus (admin)
 """
 
 from __future__ import annotations
@@ -612,3 +617,105 @@ async def put_dmit(
     except DmitProfileError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"profile": profile, "guidance": teaching_guidance(profile)}
+
+
+# ---------------------------------------------------------- board syllabus
+
+
+def _require_staff(payload: Any) -> str:
+    _user_id, role = _caller(payload)
+    if role not in {"admin", "teacher"}:
+        raise HTTPException(status_code=403, detail="Only staff can view the syllabus.")
+    return role
+
+
+@router.get("/admin/syllabus")
+async def syllabus_summary(
+    board: str = Query("CBSE"), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_syllabus import (
+        SyllabusError,
+        available_boards,
+        board_summary,
+    )
+
+    _require_staff(payload)
+    try:
+        grades = board_summary(board)
+    except SyllabusError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"boards": available_boards(), "board": board.upper(), "grades": grades}
+
+
+@router.get("/admin/syllabus/{grade}/{subject}")
+async def syllabus_subject(
+    grade: str, subject: str, board: str = Query("CBSE"), payload: Any = Depends(require_auth)
+) -> dict[str, Any]:
+    from deeptutor.multi_user.school_syllabus import find_subject, lesson_titles
+
+    _require_staff(payload)
+    found = find_subject(board, grade, subject)
+    if found is None:
+        raise HTTPException(status_code=404, detail="No syllabus for this grade and subject.")
+    return {
+        "board": board.upper(),
+        "grade": grade,
+        "subject": found["subject"],
+        "book": found["book"],
+        "chapters": [
+            {"title": c["title"], "lessons": lesson_titles(found, c, grade)}
+            for c in found["chapters"]
+        ],
+    }
+
+
+@router.post("/admin/schools/{school_id}/syllabus")
+async def apply_school_syllabus(
+    school_id: str,
+    body: dict[str, Any] = Body(default={}),
+    payload: Any = Depends(require_auth),
+) -> dict[str, Any]:
+    """Body: ``{"grades": ["Nursery", "1"], "sections": ["A", "B"], "board": "CBSE",
+    "start_date": "2026-04-01", "publish": true, "replace": false}``; all optional."""
+    from datetime import date
+
+    from deeptutor.multi_user.school_pilot import add_classes
+    from deeptutor.multi_user.school_syllabus import (
+        SyllabusError,
+        academic_year_start,
+        apply_syllabus,
+        class_names,
+        load_board,
+        normalize_grade,
+    )
+
+    _require_enabled()
+    user_id, role = _caller(payload)
+    if role != "admin":
+        raise HTTPException(status_code=403, detail="Only an admin can set up a school's syllabus.")
+    settings = load_school_settings()
+    if school_id not in settings["schools"]:
+        raise HTTPException(status_code=404, detail="School not found.")
+    board = str(body.get("board") or settings["schools"][school_id]["board"] or "CBSE")
+    sections = [str(s).strip().upper() for s in body.get("sections") or ["A"] if str(s).strip()]
+    try:
+        grades = [normalize_grade(g) for g in body.get("grades") or []] or list(load_board(board))
+        start = (
+            date.fromisoformat(str(body["start_date"])[:10])
+            if body.get("start_date")
+            else academic_year_start(settings)
+        )
+        add_classes(school_id, class_names(grades, sections))
+        account = get_user_by_id(user_id)
+        return apply_syllabus(
+            school_id=school_id,
+            board=board,
+            grades=grades,
+            sections=sections,
+            start=start,
+            publish=body.get("publish", True) is not False,
+            replace=bool(body.get("replace")),
+            by=account[0] if account else "admin",
+        )
+    except (SyllabusError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

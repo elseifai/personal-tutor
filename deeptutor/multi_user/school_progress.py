@@ -306,7 +306,14 @@ def leaderboard_enabled(key: str, settings: dict[str, Any]) -> bool:
 
 def teacher_classes(username: str, role: str, settings: dict[str, Any]) -> list[str]:
     """Classes a staff member may see: every class for the admin or an unmapped teacher."""
-    every = sorted({class_key(e, r, settings) for e, r in school_students(settings)})
+    every = sorted(
+        {class_key(e, r, settings) for e, r in school_students(settings)}
+        | {
+            f"{school_id}:{local}"
+            for school_id, info in settings["schools"].items()
+            for local in info.get("classes", [])
+        }
+    )
     if role == "admin":
         return every
     school_id = staff_school(username, settings)

@@ -16,7 +16,7 @@ export default function ModulesPanel() {
           {t("Modules")}
         </h2>
         <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted-foreground)]">
-          {t("Stop DeepTutor before changing modules. Removing a module keeps your data.")}
+          {t("Stop ULL India before changing modules. Removing a module keeps your data.")}
         </p>
       </header>
       {error && <button onClick={reload}>{t("Retry")}</button>}

@@ -31,18 +31,18 @@ explicit: >-
 
 # The message looks like a configuration request (message heuristic).
 intent: >-
-  This message looks like a request to change DeepTutor's own configuration.
+  This message looks like a request to change ULL India's own configuration.
   The setup tools ({tools}) are listed under Extended Tools: load the ones you
   need with `load_tools` first — its result includes the rules for using them,
-  follow them. If the message is not actually about DeepTutor's configuration,
+  follow them. If the message is not actually about ULL India's configuration,
   ignore this note.
 
 # Same, when setup tools are already loaded in this conversation. The rules are
 # repeated in this message, ahead of this note: the load_tools result that first
 # carried them may have been trimmed from the history.
 intent_loaded: >-
-  This message looks like a request to change DeepTutor's own configuration.
+  This message looks like a request to change ULL India's own configuration.
   The setup tools ({tools}) are already loaded in this conversation (load any
   that are missing with `load_tools`); the rules for using them are repeated
   above in this message — follow them. If the message is not actually about
-  DeepTutor's configuration, ignore this note.
+  ULL India's configuration, ignore this note.

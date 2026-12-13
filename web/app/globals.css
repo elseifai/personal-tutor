@@ -79,8 +79,8 @@
 @layer base {
   /* ────────────────────────────────────────────────────────────────────────
      Theme palettes — four families:
-       • Default (.theme-snow) → pure-white neutral greys, blue accent
-       • Cream (:root) and Dark (.dark) → warm family, terracotta accent
+       • Default (.theme-snow) → pure-white neutral greys, ULL India navy accent
+       • Cream (:root) → ULL India cream with navy; Dark (.dark) → saffron accent
        • Glass (.theme-glass) → translucent purple on near-black
      Tokens that every theme must publish:
        --background, --foreground, --card / --popover (+ their -foreground),
@@ -97,25 +97,25 @@
      keep bg essentially white, save the visible warmth for accents. */
   :root {
     color-scheme: light;
-    --background: #fdfcf9;
-    --foreground: #1c1816;
+    --background: #fbf8f3;
+    --foreground: #1d2b3e;
     --card: #ffffff;
-    --card-foreground: #1c1816;
+    --card-foreground: #1d2b3e;
     --popover: #ffffff;
-    --popover-foreground: #1c1816;
-    --primary: #b0501e;
+    --popover-foreground: #1d2b3e;
+    --primary: #0d3161;
     --primary-foreground: #ffffff;
-    --secondary: #f5f2ea;
-    --secondary-foreground: #1c1816;
-    --muted: #f1ede2;
-    --muted-foreground: #6d645a;
-    --accent: #ece7d8;
-    --accent-foreground: #1c1816;
+    --secondary: #fef6e6;
+    --secondary-foreground: #1d2b3e;
+    --muted: #f6f1e7;
+    --muted-foreground: #55657a;
+    --accent: #fdf1ec;
+    --accent-foreground: #1d2b3e;
     --destructive: #c53a2c;
     --destructive-foreground: #ffffff;
-    --border: #e6decc;
-    --input: #e6decc;
-    --ring: #b0501e;
+    --border: #ebe3d3;
+    --input: #ebe3d3;
+    --ring: #0d3161;
     --overlay: rgba(28, 24, 22, 0.42);
     --success: #237a4b;
     --success-foreground: #14532d;
@@ -123,9 +123,9 @@
     --warning: #a15c00;
     --warning-foreground: #713f12;
     --warning-surface: #fff7df;
-    --info: #2563eb;
-    --info-foreground: #1e3a8a;
-    --info-surface: #eff6ff;
+    --info: #0e7c88;
+    --info-foreground: #08203f;
+    --info-surface: #eaf7f8;
     --surface-raised: #ffffff;
     --shadow-raised: 0 16px 40px rgba(69, 49, 31, 0.12);
   }
@@ -139,8 +139,8 @@
     --card-foreground: #e8e4de;
     --popover: #242220;
     --popover-foreground: #e8e4de;
-    --primary: #d4734b;
-    --primary-foreground: #1a1918;
+    --primary: #fcac14;
+    --primary-foreground: #08203f;
     --secondary: #2a2725;
     --secondary-foreground: #e8e4de;
     --muted: #2a2725;
@@ -151,7 +151,7 @@
     --destructive-foreground: #ffffff;
     --border: #3a3634;
     --input: #3a3634;
-    --ring: #d4734b;
+    --ring: #fcac14;
     --overlay: rgba(0, 0, 0, 0.6);
     --success: #5fd08a;
     --success-foreground: #bbf7d0;
@@ -159,7 +159,7 @@
     --warning: #f2b84b;
     --warning-foreground: #fde68a;
     --warning-surface: #3a2c16;
-    --info: #7ba7ff;
+    --info: #24b5c5;
     --info-foreground: #bfdbfe;
     --info-surface: #172641;
     --surface-raised: #2a2826;
@@ -178,7 +178,7 @@
     --card-foreground: #0d0d0d;
     --popover: #ffffff;
     --popover-foreground: #0d0d0d;
-    --primary: #2563eb;
+    --primary: #0d3161;
     --primary-foreground: #ffffff;
     --secondary: #f7f7f7;
     --secondary-foreground: #0d0d0d;
@@ -190,7 +190,7 @@
     --destructive-foreground: #ffffff;
     --border: #e5e5e5;
     --input: #e5e5e5;
-    --ring: #2563eb;
+    --ring: #0d3161;
     --overlay: rgba(0, 0, 0, 0.4);
     --success: #16794b;
     --success-foreground: #14532d;

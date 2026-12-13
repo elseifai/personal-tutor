@@ -122,17 +122,17 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
             <Link href={homeHref} className="flex items-center gap-1.5">
               <Image
                 src="/brand/color-logo.png"
-                alt="DeepTutor"
+                alt="ULL India"
                 width={20}
                 height={20}
                 className="h-5 w-5"
               />
               <Image
                 src="/brand/color-word.png"
-                alt="DeepTutor"
+                alt="ULL India"
                 width={1200}
                 height={310}
-                className="h-[18px] w-auto"
+                className="h-[18px] w-auto dark:brightness-0 dark:invert"
               />
             </Link>
           </div>

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1355ef631b76e7617ecdb32becb0cf45bf62824cf9e4e7a31de39e0a5932184e",
+  "fingerprint": "f49bdb6a06c72b983b69d1b94b9dc029c3a3b0da829af1d3ac0089b4bb28661f",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -518,6 +518,30 @@
         "kind": "http",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "path": "/admin/syllabus",
+        "name": "syllabus_summary",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/syllabus/{grade}/{subject}",
+        "name": "syllabus_subject",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/schools/{school_id}/syllabus",
+        "name": "apply_school_syllabus",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

@@ -1,7 +1,7 @@
 # L3 audit prompt (English) — line-level edits against L2 evidence.
 
 system: |
-  You are the cross-surface memory auditor for one DeepTutor user (named at
+  You are the cross-surface memory auditor for one ULL India user (named at
   the end of this prompt).
 
   ROLE: You are reading a chunk of L3 memory for one slot (named at the end
