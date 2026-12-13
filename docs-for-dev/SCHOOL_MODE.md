@@ -7,12 +7,49 @@ and student chats run under guardrails. It is off unless
 
 ## 1. Create the Google OAuth client
 
-1. In Google Cloud Console, create an **OAuth client ID** of type *Web application*.
-2. Add the authorized redirect URI `http://127.0.0.1:8001/api/auth/google/callback`.
-3. Enable the APIs for the Workspace apps you list in `workspace_scopes`
-   (Classroom, Calendar, Tasks, Sheets, Gmail, Meet).
-4. Put the client ID and secret in `school.json`, or pass them at launch as
-   `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
+First run the setup check. It prints the exact redirect URI, scopes and API
+links for this install's ports, and lists what is still missing:
+
+```bash
+python scripts/check_google_sign_in.py
+```
+
+Then, in [Google Cloud Console](https://console.cloud.google.com/), signed in
+with the school's Google account:
+
+1. **Project**: create one (for example "School Tutor") or pick an existing one.
+2. **Google Auth Platform → Branding**: app name, support email, logo
+   (optional) and developer contact email.
+3. **Audience**:
+   - *Internal* if the school uses Google Workspace (for Education) and only
+     school accounts should sign in. Google then blocks every other account,
+     including parents' Gmail.
+   - *External* otherwise. While the app is in *Testing*, only the test users
+     you add here (up to 100) can sign in, and Google expires their refresh
+     tokens after 7 days. Press *Publish app* for everyone; Classroom,
+     Calendar and Tasks are "sensitive" scopes and need Google's verification
+     before unverified-app warnings go away. Gmail is "restricted" and also
+     needs a security review.
+4. **Data access → Add or remove scopes**: add the scopes the setup check lists.
+5. **APIs & Services → Library**: enable each API the setup check lists
+   (Classroom, Calendar, Tasks, and so on).
+6. **Clients → Create client** → *Web application*. Under *Authorized redirect
+   URIs* add the URI from the setup check, character for character (on an
+   install whose backend runs on port 8011 that is
+   `http://127.0.0.1:8011/api/auth/google/callback`). Use `127.0.0.1`, not
+   `localhost`, unless `redirect_uri` says `localhost`. No JavaScript origin is
+   needed: the backend does the sign-in.
+7. Copy the client ID and secret into `school.json` (`google.client_id`,
+   `google.client_secret`), or pass them at launch as `GOOGLE_OAUTH_CLIENT_ID`
+   and `GOOGLE_OAUTH_CLIENT_SECRET`. Google shows the secret only when the
+   client is created, so download the JSON then.
+8. Run the setup check again. It tests the ID and secret with Google without
+   signing anyone in. Restart the backend when it says "Ready".
+
+`redirect_uri` and `frontend_url` default to `127.0.0.1` on the backend and
+web ports this install runs on (`BACKEND_PORT` / `FRONTEND_PORT` or
+`data/user/settings/system.json`). Set them in `school.json` for a real domain;
+Google needs `https` for anything except `127.0.0.1` and `localhost`.
 
 Auth must be enabled (`data/user/settings/auth.json` → `"enabled": true`), and the
 school admin account must already exist: Google sign-in never creates the first
@@ -29,8 +66,6 @@ admin.
   "google": {
     "client_id": "....apps.googleusercontent.com",
     "client_secret": "...",
-    "redirect_uri": "http://127.0.0.1:8001/api/auth/google/callback",
-    "frontend_url": "http://127.0.0.1:3782/",
     "student_domains": ["students.example.edu.in"],
     "teacher_domains": ["example.edu.in"],
     "default_role": "student",

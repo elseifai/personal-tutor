@@ -91,8 +91,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "google": {
         "client_id": "",
         "client_secret": "",
-        "redirect_uri": DEFAULT_REDIRECT_URI,
-        "frontend_url": DEFAULT_FRONTEND_URL,
+        # Empty means "work it out from the ports this install runs on".
+        "redirect_uri": "",
+        "frontend_url": "",
         "student_domains": [],
         "teacher_domains": [],
         "default_role": "student",
@@ -157,6 +158,21 @@ def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _local_urls() -> tuple[str, str]:
+    """Google callback and web app URLs for the ports this install uses."""
+    try:
+        from deeptutor.services.config.launch_settings import load_launch_settings
+
+        launch = load_launch_settings()
+        backend, frontend = launch.backend_port, launch.frontend_port
+    except Exception:
+        return DEFAULT_REDIRECT_URI, DEFAULT_FRONTEND_URL
+    return (
+        f"http://127.0.0.1:{backend}/api/auth/google/callback",
+        f"http://127.0.0.1:{frontend}/",
+    )
+
+
 def _lower_list(value: Any) -> list[str]:
     if not isinstance(value, list):
         return []
@@ -183,6 +199,12 @@ def load_school_settings() -> dict[str, Any]:
     google["client_secret"] = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET") or str(
         google["client_secret"]
     )
+    google["redirect_uri"] = str(google.get("redirect_uri") or "").strip()
+    google["frontend_url"] = str(google.get("frontend_url") or "").strip()
+    if not google["redirect_uri"] or not google["frontend_url"]:
+        redirect_uri, frontend_url = _local_urls()
+        google["redirect_uri"] = google["redirect_uri"] or redirect_uri
+        google["frontend_url"] = google["frontend_url"] or frontend_url
     google["student_domains"] = _lower_list(google.get("student_domains"))
     google["teacher_domains"] = _lower_list(google.get("teacher_domains"))
     role = str(google.get("default_role") or "student").strip().lower()
